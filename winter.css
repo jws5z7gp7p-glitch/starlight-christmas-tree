@@ -1,0 +1,75 @@
+:root { color-scheme: dark; --cream: #fff4de; --gold: #edce87; --border: #ada89958; --ink: #09152a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body { font: 14px/1.45 Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+button { color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible { outline: 2px solid #ffe09d; outline-offset: 4px; }
+[hidden], dialog:not([open]) { display: none !important; }
+#winter-particle-tree { position: relative; width: 100%; height: 100vh; height: 100dvh; isolation: isolate; overflow: hidden; background: #050c20; }
+.winter-stage, .winter-stage canvas, .card-orbits { position: absolute; inset: 0; width: 100%; height: 100%; }
+.winter-stage { overflow: hidden; touch-action: none; user-select: none; cursor: grab; }
+.winter-stage.is-dragging { cursor: grabbing; }
+.winter-stage canvas { pointer-events: none; }
+.greeting { position: absolute; z-index: 2; top: max(7vh, env(safe-area-inset-top)); left: clamp(24px,5.4vw,92px); pointer-events: none; }
+h1 { margin: 0; color: var(--cream); font: 400 clamp(48px,6.5vw,106px)/.91 "Baskerville","Palatino Linotype",Georgia,serif; letter-spacing: -.065em; text-shadow: 0 3px 24px #020918; }
+h1 em { display: block; margin: .06em 0 0 .12em; font-weight: 400; color: #f5dfb9; }
+.gesture-switch, .control, .photo-close, .photo-prev, .photo-next { border: 1px solid var(--border); background: #08152acc; color: var(--cream); }
+.gesture-switch { position: absolute; top: max(26px,calc(env(safe-area-inset-top) + 12px)); right: max(26px,env(safe-area-inset-right)); z-index: 5; border-radius: 24px; padding: 0 15px; min-height: 40px; display: inline-flex; align-items: center; gap: 9px; font-size: 12px; }
+.gesture-switch[aria-pressed="true"] { border-color: #a7d8d4; color: #c1ede5; }
+.camera-icon { display: inline-block; position: relative; width: 15px; height: 11px; border: 1.3px solid currentColor; border-radius: 3px; }
+.camera-icon::before { content: ""; position: absolute; width: 4px; height: 3px; border: 1px solid currentColor; border-bottom: 0; top: -4px; left: 2px; border-radius: 2px 2px 0 0; }
+.camera-icon::after { content: ""; position: absolute; width: 4px; height: 4px; border: 1px solid currentColor; border-radius: 50%; top: 1.3px; left: 4px; }
+.gesture-message { position: absolute; z-index: 6; right: max(26px,env(safe-area-inset-right)); top: max(75px,calc(env(safe-area-inset-top) + 62px)); max-width: min(300px,85vw); background: #09172bf2; border: 1px solid #99babb55; border-radius: 10px; padding: 10px 13px; color: #e4eff0; font-size: 12px; line-height: 1.65; }
+.hand-cursor { z-index: 5; pointer-events: none; position: absolute; width: 26px; height: 26px; border: 1.5px solid #f9dfa0; border-radius: 50%; box-shadow: 0 0 12px #ffdf8d99,inset 0 0 8px #ffdf8d63; margin: -13px; }
+.winter-footer { position: absolute; z-index: 4; bottom: max(23px,calc(env(safe-area-inset-bottom) + 12px)); left: 50%; transform: translateX(-50%); text-align: center; width: max-content; max-width: 98%; }
+.winter-actions { display: inline-flex; align-items: center; gap: 8px; }
+.control { border-radius: 25px; min-height: 44px; padding: 0 19px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 9px #0003; }
+.control:hover,.gesture-switch:hover, .photo-copy button:hover { border-color: #edce87bb; }
+.winter-light { background: #f4db9d; color: #302820; border-color: #ffedc5; font-weight: 600; }
+.winter-light[aria-pressed="true"] { background: #ecd3a1; }
+.spark-icon { font: 23px/1 Georgia,serif; }
+.album-icon { width: 15px; height: 12px; position: relative; border: 1.3px solid currentColor; border-radius: 2px; box-shadow: -2px -2px 0 -1px #07162b, -3px -3px 0 -1px currentColor; }
+.album-icon::after { content: ""; position: absolute; width: 8px; height: 5px; bottom: 1px; left: 2px; background: currentColor; clip-path: polygon(0 100%,35% 32%,52% 64%,73% 18%,100% 100%); }
+.winter-pause { width: 44px; padding: 0; }
+.play-icon { width: 10px; height: 12px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+[data-paused="true"] .play-icon { height: 0; width: 0; border: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 9px solid currentColor; margin-left: 2px; }
+.winter-hint { font-size: 11px; letter-spacing: .09em; margin: 9px 0 0; color: #c2d0dc; text-shadow: 0 1px 5px #020916; }
+.winter-touch { display: none; }
+@media (pointer:coarse) { .winter-touch { display: inline; } .winter-mouse { display: none; } }
+.card-orbits { pointer-events: none; z-index: 1; overflow: hidden; }
+.orbit-card { position: absolute; top: 0; left: 0; width: 60px; height: 64px; min-width: 0; background: none; border: 0; padding: 6px; display: grid; place-items: center; pointer-events: auto; will-change: transform; }
+.orbit-card .mini-frame { display: block; width: 100%; height: 100%; padding: 4px; background: linear-gradient(123deg,#fff0be 0%,#b07e39 24%,#fff3ce 45%,#55381c 88%,#ffe38d 100%); border: 1px solid #ffe2a1d0; border-radius: 1px; box-shadow: 0 0 9px #ffe7a16b, 2px 3px 1px #281b1c; }
+.mini-frame::after,.photo-image { content: ""; display: block; width: 100%; height: 100%; background-image: url("./keepsakes.webp"); background-size: 200% 200%; background-position: var(--photo-pos); }
+.orbit-card:hover .mini-frame,.orbit-card:focus-visible .mini-frame { box-shadow: 0 0 18px #ffe4a6; }
+.photo-viewer { position: fixed; inset: 0; margin: 0; padding: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; background: transparent; color: var(--cream); overflow: hidden; }
+.photo-viewer[open] { display: grid; place-items: center; }
+.photo-viewer[data-inline] { z-index: 9; background: #02071c75; }
+.photo-viewer::backdrop { background: #02071c75; }
+.photo-presentation { position: relative; width: min(42vmin,390px); min-width: min(250px,68vw); margin-top: -1vh; text-align: center; }
+.photo-frame { padding: 6px; background: linear-gradient(125deg,#fff1c4,#936323 24%,#ffdea0 50%,#91653c 74%,#f8dca5); box-shadow: 0 0 0 1px #fee5aa, 0 0 0 3px #402f25, 3px 5px 0 2px #241a1c,0 15px 50px #000a,0 0 45px #efd6aa36; will-change: transform; transform-origin: center; }
+.photo-print { padding: 7px; background: #eee9da; border: 2px solid #503a26; }
+.photo-image { aspect-ratio: 1; }
+.photo-close,.photo-prev,.photo-next { display: grid; place-items: center; min-width: 42px; height: 42px; padding: 0; border-radius: 50%; font: 27px/1 Georgia,serif; }
+.photo-close { position: absolute; top: -52px; right: -4px; }
+.photo-copy { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 7px; margin: 20px -15px 0; text-shadow: 0 2px 9px #030918; }
+.photo-copy h2 { color: #fff2d9; font: 500 18px/1.5 "Songti SC", "SimSun",serif; margin: 0; }
+.photo-copy p { margin: 3px 0 0; font-size: 12px; color: #e4e7e8; }
+.photo-copy > div { padding: 4px 6px; border-radius: 10px; background: #040e20a8; }
+@media (min-width:850px) and (min-height:481px) { .winter-footer { left: clamp(24px,5.4vw,92px); bottom: 5vh; transform: none; text-align: left; } .winter-hint { margin-left: 4px; } h1 { font-size: clamp(48px,5.35vw,84px); } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width:650px) and (orientation:portrait) {
+  .greeting { left: 23px; top: max(26px,calc(env(safe-area-inset-top) + 14px)); }
+  h1 { font-size: clamp(42px,11.1vw,62px); line-height: .96; }
+  .gesture-switch { right: 15px; top: max(24px,calc(env(safe-area-inset-top) + 12px)); min-height: 38px; padding: 0 12px; }
+  .gesture-message { right: 15px; top: max(68px,calc(env(safe-area-inset-top) + 57px)); }
+  .winter-footer { bottom: max(16px,calc(env(safe-area-inset-bottom) + 9px)); }
+  .control { padding: 0 15px; }
+  .winter-pause { padding: 0; }
+  .photo-presentation { width: min(69vw,38vh); }
+}
+@media (max-height:480px) and (orientation:landscape) {
+  .greeting { top: 18px; left: 23px; } h1 { font-size: 38px; } .winter-footer { bottom: 6px; }
+  .winter-hint { margin: 3px 0 0; } .control { min-height: 36px; }
+  .photo-presentation { min-width: 0; width: min(46vh,44vw); } .photo-copy { margin-top: 8px; }
+  .photo-close { top: -12px; right: -54px; }
+}

@@ -3,108 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071820">
-<title>星夜圣诞树</title>
-<style>
-  * { box-sizing: border-box; }
-  html, body { width: 100%; margin: 0; }
-  body { background: #071820; color: #efe9d7; font: 15px/1.5 "Inter","Microsoft YaHei UI","PingFang SC",sans-serif; }
-  .noel-poster #winter-particle-tree { position: relative; overflow: hidden; }
-  .noel-poster #winter-particle-tree .winter-stage { aspect-ratio: auto; height: 100vh; height: 100svh; }
-  .noel-poster #winter-particle-tree .winter-footer {
-    position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between;
-    gap: 20px; padding: 40px max(4vw,env(safe-area-inset-right)) max(3.7vh,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));
-    background: linear-gradient(transparent,rgba(3,13,18,.65)); pointer-events: none;
-  }
-  .noel-poster #winter-particle-tree .winter-signature {
-    display: block; margin: 0 0 5px; font: italic clamp(23px,3vw,46px)/1.08 "Cormorant Garamond","Baskerville","Georgia","Times New Roman",serif;
-    color: #f3e1bf; letter-spacing: -.035em;
-  }
-  .noel-poster #winter-particle-tree .winter-hint { color: #bfcecc; font-size: 12px; letter-spacing: .06em; }
-  .noel-poster .winter-actions { pointer-events: auto; }
-  .noel-poster .btn {
-    min-height: 42px; padding: 0 17px; font: 500 13px/1 "Inter","Microsoft YaHei UI","PingFang SC",sans-serif;
-    border: 1px solid #9bb5b257; border-radius: 24px; color: #e2e7de; background: #0c2229d9;
-    cursor: pointer; transition: background .2s,border-color .2s,transform .2s;
-  }
-  .noel-poster .winter-light { color: #ffe4ae; border-color: #bda16c94; background: #23281fdc; }
-  .noel-poster .winter-light::before { content: "✧"; margin-right: .5em; font: 17px/1 Georgia,serif; vertical-align: -.04em; }
-  .noel-poster .btn:hover { border-color: #dbc58d; background: #243633; }
-  .noel-poster .btn:active { transform: translateY(1px); }
-  .noel-poster .btn:focus-visible { outline: 2px solid #fff2cc; outline-offset: 4px; }
-  .noel-poster .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-  @media (max-width: 610px) {
-    .noel-poster #winter-particle-tree .winter-footer { flex-direction: column; align-items: center; gap: 13px; padding: 22px 12px max(16px,env(safe-area-inset-bottom)); text-align: center; }
-    .noel-poster #winter-particle-tree .winter-signature { font-size: 26px; }
-    .noel-poster #winter-particle-tree .winter-hint { font-size: 11px; }
-    .noel-poster .btn { min-height: 44px; }
-  }
-  @media (max-height: 480px) and (orientation: landscape) {
-    .noel-poster #winter-particle-tree .winter-footer { flex-direction: row; align-items: flex-end; padding: 8px 16px; }
-    .noel-poster #winter-particle-tree .winter-signature { font-size: 22px; }
-  }
-</style>
-<meta name="description" content="送你一棵会发光的圣诞树。拖动可以旋转，点一下，让星光沿灯串绕到树顶。">
+<meta name="theme-color" content="#050c20">
+<meta name="description" content="一棵藏着四张圣诞贺卡的极光圣诞树，送给你。">
 <meta name="robots" content="noindex">
-<style>
-/* Reserve the hosting provider's bottom branding area on shared pages. */
-.noel-poster #winter-particle-tree .winter-footer {
-  bottom: max(63px, calc(env(safe-area-inset-bottom) + 52px));
-}
-@media (max-width: 650px) and (orientation: portrait) {
-  .noel-poster #winter-particle-tree {
-    display: grid;
-    grid-template-rows: minmax(0,1fr) auto;
-    height: 100vh;
-    height: 100svh;
-    padding-bottom: max(66px, calc(env(safe-area-inset-bottom) + 56px));
-    background: #0d222a;
-  }
-  .noel-poster #winter-particle-tree .winter-stage { height: 100%; min-height: 0; }
-  .noel-poster #winter-particle-tree .winter-footer {
-    position: static; flex-direction: column; align-items: center; gap: 7px;
-    text-align: center; padding: 5px 10px 8px; background: #0d222a;
-  }
-  .noel-poster #winter-particle-tree .winter-signature { font-size: 26px; margin-bottom: 3px; }
-}
-
-</style>
+<title>星夜圣诞树</title>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#050c20;color:#fff8ec}</style>
+<link rel="stylesheet" href="./winter.css">
 </head>
 <body class="noel-poster">
-<!-- winter-scene-start -->
-<div id="winter-particle-tree">
-  <style>
-    #winter-particle-tree .winter-stage { position: relative; width: 100%; aspect-ratio: 1.55; overflow: hidden; isolation: isolate; touch-action: none; cursor: grab; user-select: none; }
-    #winter-particle-tree .winter-stage.is-dragging { cursor: grabbing; }
-    #winter-particle-tree .winter-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
-    #winter-particle-tree .winter-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding-block-start: .5rem; }
-    #winter-particle-tree .winter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
-    #winter-particle-tree .winter-signature, #winter-particle-tree .winter-touch { display: none; }
-    @media (pointer: coarse) {
-      #winter-particle-tree .winter-mouse { display: none; }
-      #winter-particle-tree .winter-touch { display: inline; }
-    }
-    @media (max-width: 510px) {
-      #winter-particle-tree .winter-stage { aspect-ratio: .86; }
-    }
-  </style>
-  <div class="winter-stage" role="img" aria-label="夜雪中，一棵立体圣诞树由翡翠色松针粒子组成，金色灯串绕过红色挂球，树顶是一颗金星。">
+<main id="winter-particle-tree">
+  <div class="winter-stage" role="img" aria-label="极光与雪山前的圣诞树，金色螺旋灯带绕过闪烁的树枝，脚下环绕着礼盒。">
     <canvas class="winter-back" aria-hidden="true"></canvas>
+    <canvas class="winter-parcels-back" aria-hidden="true"></canvas>
     <canvas class="winter-tree" aria-hidden="true"></canvas>
     <canvas class="winter-air" aria-hidden="true"></canvas>
   </div>
-  <div class="winter-footer">
-    <div>
-      <span class="winter-signature" aria-hidden="true" lang="en">Merry Christmas</span>
-      <span class="winter-hint text-small"><span class="winter-mouse">拖动旋转 · 滚轮缩放</span><span class="winter-touch">单指旋转 · 双指缩放</span></span>
-    </div>
+  <header class="greeting"><h1 lang="en">Merry <em>Christmas</em></h1></header>
+  <button type="button" class="gesture-switch" aria-pressed="false"><span class="camera-icon" aria-hidden="true"></span><span class="gesture-label">手势互动</span></button>
+  <div class="gesture-message" role="status" aria-live="polite" hidden></div>
+  <div class="hand-cursor" hidden aria-hidden="true"></div>
+  <div class="card-orbits" role="group" aria-label="树上的圣诞贺卡"></div>
+  <footer class="winter-footer">
     <div class="winter-actions">
-      <button type="button" class="btn btn-primary winter-light">点亮星光</button>
-      <button type="button" class="btn btn-ghost winter-pause">暂停动画</button>
+      <button type="button" class="control winter-light" aria-pressed="false"><span aria-hidden="true" class="spark-icon">✧</span><span class="spread-label">散开星光</span></button>
+      <button type="button" class="control album-open"><span class="album-icon" aria-hidden="true"></span>看贺卡</button>
+      <button type="button" class="control winter-pause" aria-label="暂停动画" title="暂停动画"><span class="play-icon" aria-hidden="true"></span></button>
     </div>
-  </div>
+    <p class="winter-hint"><span class="winter-mouse">拖动旋转 · 滚轮缩放</span><span class="winter-touch">单指旋转 · 双指缩放</span></p>
+  </footer>
   <span class="sr-only winter-status" role="status" aria-live="polite"></span>
-</div>
+  <dialog class="photo-viewer" aria-labelledby="photo-title">
+    <div class="photo-presentation">
+      <button type="button" class="photo-close" aria-label="放回贺卡" title="放回贺卡">×</button>
+      <div class="photo-frame"><div class="photo-print"><div class="photo-image" role="img"></div></div></div>
+      <div class="photo-copy">
+        <button type="button" class="photo-prev" aria-label="上一张贺卡">‹</button>
+        <div aria-live="polite"><h2 id="photo-title"></h2><p class="photo-blessing"></p></div>
+        <button type="button" class="photo-next" aria-label="下一张贺卡">›</button>
+      </div>
+    </div>
+  </dialog>
+</main>
+<script src="./winter-world.js"></script>
+<script src="./hand-control.js"></script>
 <script>
 (() => {
   'use strict';
@@ -136,8 +78,8 @@
   const choose = values => values[Math.floor(random() * values.length)];
   const palette = {
     shadow: ['#164937','#205a42','#174f3c','#2b6045'],
-    pine: ['#317754','#35825d','#458760','#2b7559','#55946c','#4b8963'],
-    tips: ['#78ad8c','#99bfa1','#68aa85','#a2c5a7','#7bb49a'],
+    pine: ['#277e65','#31896a','#46a076','#257868','#59a57a','#448c70'],
+    tips: ['#88c6a1','#a2d2b4','#70bda4','#b2d9b7','#72c4ab'],
     frost: ['#c1ddd2','#a0caba','#d3e1d3','#b3cec4'],
     bark: ['#594a35','#493e30','#736049','#473c2c'],
     wire: ['#a68142','#b69355','#c6a366','#dcc289'],
@@ -159,9 +101,10 @@
   function particle(x, y, z, size, kind, color, dx = 1, dy = 0, dz = 0) {
     const point = { x, y, z, size, kind, color, dx, dy, dz, phase: between(0, TAU) };
     (kind >= LAMP ? lights : solids).push(point);
+    return point;
   }
   function garland(t) {
-    const a = -.68 + TAU * (t * 4.13 + .017 * sin(t * TAU * 2.1));
+    const a = -.68 + TAU * (t * 5.82 + .017 * sin(t * TAU * 2.1));
     const outer = .025 + 2.01 * pow(1 - t, .87);
     const arc = a * 3 + .8 * sin(a);
     const r = outer * (.981 + .035 * sin(arc));
@@ -233,15 +176,15 @@
   function decorations() {
     for (let i = 0; i <= 1930; i++) {
       const t = i / 1930, p = garland(t);
-      particle(p.x,p.y,p.z,between(.013,.024),THREAD,choose(palette.wire));
+      particle(p.x,p.y,p.z,between(.020,.034),THREAD,choose(palette.wire));
       if (i % 2 === 0) {
         const dr = .018 * sin(i*.045);
         const offset = .022 + .068 * (1-t) * (.5+.5*sin(p.a*4.0));
         particle((p.r+dr)*cos(p.a),p.y-offset,(p.r+dr)*sin(p.a),between(.011,.019),THREAD,choose(palette.wire));
       }
-      if (i % 12 === 0) {
+      if (i % 7 === 0) {
         const color = choose(palette.fairy);
-        particle(p.x,p.y,p.z,between(.19,.32), i % 48 === 0 ? GLINT : LAMP, color);
+        particle(p.x,p.y,p.z,between(.19,.32), i % 35 === 0 ? GLINT : LAMP, color).anchored = true;
         particle(p.x,p.y,p.z,.026,THREAD,'#ffebc4');
       }
     }
@@ -266,7 +209,7 @@
         if (!nearest) continue;
         occupied.add(nearest);
         const anchor=nearest.axis(between(.85,.99)), x=anchor.x, z=anchor.z;
-        const size = between(.116,.179)*(1-.44*h), drop=between(.030,.079)*(1-.50*h);
+        const size = between(.15,.255)*(1-.44*h), drop=between(.030,.079)*(1-.50*h);
         const y = anchor.y-size*.53-drop;
         const color = choose(random()<.63 ? palette.red : palette.gold);
         particle(x,y,z,size,ORNAMENT,color);
@@ -289,6 +232,17 @@
   pineTree();
   decorations();
 
+  const cloudRandom=seeded(192711);
+  for (const p of solids.concat(lights)) {
+    const a=cloudRandom()*TAU, vertical=cloudRandom()*2-1, radius=pow(cloudRandom(),.34);
+    const ring=sqrt(max(0,1-vertical*vertical))*radius;
+    p.cloudX=cos(a)*ring*4.25;
+    p.cloudY=2.85+vertical*radius*3.76;
+    p.cloudZ=sin(a)*ring*3.25;
+    p.seed=cloudRandom();
+    p.mobile=p.y>.14 && p.kind!==THREAD && !p.anchored;
+  }
+
   const view = {
     w: 1, h: 1, dpr: 1, cx: 0, cy: 0, scale: 1, focus: 2.82, distance: 12,
     yaw: .14, pitch: .085, zoom: 1, ca: 1, sa: 0, cp: 1, sp: 0
@@ -296,9 +250,11 @@
   function updateView() {
     view.ca = cos(view.yaw); view.sa = sin(view.yaw);
     view.cp = cos(view.pitch); view.sp = sin(view.pitch);
-    view.cx = view.w * .5;
-    view.cy = view.h * (view.w / view.h < .82 ? .462 : .491);
-    view.scale = min(view.h / 7.12, view.w / 4.75) * view.zoom;
+    const ratio=view.w/view.h;
+    view.cx = view.w * mix(.50,.578,smooth(.95,1.75,ratio));
+    view.cy = view.h * (ratio<.82 ? .526 : .491);
+    view.scale = min(view.h/(ratio<.82?7.95:7.75),view.w/4.88)*view.zoom;
+    view.cloudWidth=clamp(ratio*1.26,.74,1.78);
   }
   function project(x,y,z) {
     const rx = x*view.ca + z*view.sa, rz = z*view.ca - x*view.sa, h = y-view.focus;
@@ -313,14 +269,24 @@
       precision highp float;
       attribute vec4 aPoint;
       attribute vec4 aPaint;
-      attribute vec4 aTwig;
+      attribute vec4 aTwig, aCloud;
+      uniform vec2 uSpread;
       uniform vec4 uTurn, uScreen, uLens;
       uniform vec2 uClock;
       varying vec3 vColor;
       varying vec2 vAxis;
-      varying float vKind, vVisible, vWave, vPhase;
+      varying float vKind, vVisible, vWave, vPhase, vScatter;
       void main() {
-        vec3 p = aPoint.xyz;
+        float seed = abs(aCloud.w);
+        float t = aCloud.w < 0.0 ? 0.0 : smoothstep(0.0,1.0,clamp((uSpread.x-.10*seed)/.90,0.0,1.0));
+        vScatter=t;
+        vec3 target=aCloud.xyz;
+        target.x=target.x*uSpread.y+.23*sin(uClock.x*.37+aTwig.w);
+        target.y+=.18*sin(uClock.x*.64+aTwig.w*1.73);
+        target.z+=.20*cos(uClock.x*.41+aTwig.w);
+        vec3 p=mix(aPoint.xyz,target,t);
+        p.xz+=vec2(sin(aTwig.w+t*3.0),cos(aTwig.w+t*3.0))*(.60+.44*seed)*sin(3.14159*t);
+        p.y+=.37*sin(3.14159*t);
         float x = p.x*uTurn.y + p.z*uTurn.x;
         float z = p.z*uTurn.y - p.x*uTurn.x;
         float y = p.y-uLens.z;
@@ -352,12 +318,24 @@
         } else if (p.y > .2) {
           vColor += vec3(.24,.15,.045)*wave;
         }
+        if (vKind < 1.5 && t > 0.0) {
+          float hue=fract(aTwig.w*3.71);
+          vec3 ice=mix(vec3(.33,.57,.95),vec3(.94,.98,1.0),seed);
+          if(hue>.90) ice=mix(vec3(1.0,.63,.39),vec3(1.0,.92,.75),seed);
+          if(hue<.18) ice=mix(vec3(.18,.58,.92),vec3(.65,.91,1.0),seed);
+          vColor=mix(vColor,ice,t);
+          float size=.011+.072*pow(seed,6.0);
+          gl_PointSize=mix(gl_PointSize,max(1.0,size*s*uScreen.z),t);
+          vVisible=mix(1.0,(.10+.85*smoothstep(.49,1.0,seed))*(.81+.19*sin(time*1.9+aTwig.w*4.0)),t);
+        } else if (vKind > 1.5) {
+          vVisible=mix(vVisible,.94,uSpread.x*.88);
+        }
       }`;
     const fragment = `
       precision mediump float;
       varying vec3 vColor;
       varying vec2 vAxis;
-      varying float vKind, vVisible, vWave, vPhase;
+      varying float vKind, vVisible, vWave, vPhase, vScatter;
       void main() {
         vec2 p = gl_PointCoord*2.0-1.0;
         float r2 = dot(p,p);
@@ -398,6 +376,7 @@
           color = mix(color,vec3(1.0,.97,.83),core*.83);
           alpha = min(1.0,halo + core + ray) * (1.0-smoothstep(.72,1.0,r)) * vVisible;
         }
+        if(vKind<1.5 && vScatter>0.0) alpha=mix(alpha,(1.0-smoothstep(.05,1.0,r2))*(.40+.60*exp(-r2*2.1)),vScatter)*vVisible;
         if (alpha < .024) discard;
         gl_FragColor = vec4(color,alpha);
       }`;
@@ -414,16 +393,16 @@
     if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
     const points = solids.concat(lights);
-    const packed = new Float32Array(points.length*12);
-    points.forEach((p,i) => packed.set([p.x,p.y,p.z,p.size,...rgb(p.color),p.kind,p.dx,p.dy,p.dz,p.phase],i*12));
+    const packed = new Float32Array(points.length*16);
+    points.forEach((p,i) => packed.set([p.x,p.y,p.z,p.size,...rgb(p.color),p.kind,p.dx,p.dy,p.dz,p.phase,p.cloudX,p.cloudY,p.cloudZ,p.mobile?p.seed:-1],i*16));
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.bufferData(gl.ARRAY_BUFFER,packed,gl.STATIC_DRAW);
-    ['aPoint','aPaint','aTwig'].forEach((name,i) => {
+    ['aPoint','aPaint','aTwig','aCloud'].forEach((name,i) => {
       const loc = gl.getAttribLocation(program,name);
-      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,4,gl.FLOAT,false,48,i*16);
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,4,gl.FLOAT,false,64,i*16);
     });
     const loc = name => gl.getUniformLocation(program,name);
-    const turn = loc('uTurn'), screen = loc('uScreen'), lens = loc('uLens'), clock = loc('uClock');
+    const turn = loc('uTurn'), screen = loc('uScreen'), lens = loc('uLens'), clock = loc('uClock'), morph = loc('uSpread');
     gl.clearColor(0,0,0,0); gl.enable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
     return (time,wave) => {
       gl.viewport(0,0,canvas.width,canvas.height);
@@ -432,6 +411,7 @@
       gl.uniform4f(screen,view.w,view.h,view.dpr,view.scale);
       gl.uniform4f(lens,2*view.cx/view.w-1,1-2*view.cy/view.h,view.focus,view.distance);
       gl.uniform2f(clock,time,wave);
+      gl.uniform2f(morph,spread,view.cloudWidth);
       gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
       gl.drawArrays(gl.POINTS,0,solids.length);
       gl.depthMask(false);
@@ -476,18 +456,35 @@
       ctx.setTransform(view.dpr,0,0,view.dpr,0,0); ctx.clearRect(0,0,view.w,view.h);
       for (const bin of bins) bin.length=0;
       for (const p of points) {
-        const rx=p.x*view.ca+p.z*view.sa, rz=p.z*view.ca-p.x*view.sa, h=p.y-view.focus;
+        const t=p.mobile?smooth(0,1,clamp((spread-.10*p.seed)/.90,0,1)):0;
+        p.travel=t;
+        let x=p.x,y=p.y,z=p.z;
+        if(t>0) {
+          const twist=(.60+.44*p.seed)*sin(Math.PI*t);
+          x=mix(x,p.cloudX*view.cloudWidth+.23*sin(time*.37+p.phase),t)+sin(p.phase+t*3)*twist;
+          y=mix(y,p.cloudY+.18*sin(time*.64+p.phase*1.73),t)+.37*sin(Math.PI*t);
+          z=mix(z,p.cloudZ+.20*cos(time*.41+p.phase),t)+cos(p.phase+t*3)*twist;
+        }
+        const rx=x*view.ca+z*view.sa, rz=z*view.ca-x*view.sa, h=y-view.focus;
         const depth=rz*view.cp+h*view.sp, scale=view.scale*view.distance/(view.distance-depth);
         const facing=rz/max(.12,Math.hypot(p.x,p.z));
-        p.visibility=p.kind>GRAIN ? .10+.90*smooth(-.64,.02,facing) : 1;
+        p.visibility=p.kind>GRAIN ? mix(.10+.90*smooth(-.64,.02,facing),.94,spread*.88) : 1;
         if (p.visibility<.14) continue;
         p.screenX=view.cx+rx*scale; p.screenY=view.cy-(h*view.cp-rz*view.sp)*scale;
         p.diameter=max(.8,(p.kind===NEEDLE?1.28:1)*p.size*scale);
+        if(t>0 && p.kind<=GRAIN) {
+          p.diameter=mix(p.diameter,max(.8,(.010+.058*pow(p.seed,6))*scale),t);
+          p.visibility*=mix(1,.14+.85*smooth(.40,1,p.seed),t);
+        }
         p.facing=facing;
         bins[clamp(Math.floor(28+depth*4.2),0,55)].push(p);
       }
       for (const bin of bins) for (const p of bin) {
         let dir=0, shade=1, size=p.diameter, alpha=p.visibility;
+        if(p.kind<=GRAIN && p.travel>.45) {
+          ctx.globalAlpha=clamp(alpha,0,1);ctx.fillStyle=(p.phase*3.71)%1>.90?'#ffe1b5':(p.seed>.5?'#deedff':'#80bde3');
+          ctx.fillRect(p.screenX-size*.5,p.screenY-size*.5,size,size);continue;
+        }
         if (p.kind===NEEDLE) {
           const dx=p.dx*view.ca+p.dz*view.sa, dz=p.dz*view.ca-p.dx*view.sa;
           dir=(Math.round(Math.atan2(dz*view.sp-p.dy*view.cp,dx)*8/Math.PI)+16)%8;
@@ -513,10 +510,10 @@
   if (!isGPU) useSoftware(); else root.dataset.renderer='webgl';
   const background = back.getContext('2d'), atmosphere = air.getContext('2d');
   const scenery = document.createElement('canvas');
-  const skyColors = {
-    zenith:'#041018', middle:'#0a202b', horizon:'#23414a', floor:'#0b202a',
-    haze:'90,151,154', hillFar:'#29434c', hillNear:'#233f46'
-  };
+  const rearPresents=root.querySelector('.winter-parcels-back');
+  const rearInk=rearPresents.getContext('2d');
+  const presents=NoelWorld.createPresents();
+  const cards=NoelWorld.createCards(root);
   function ellipseGlow(g,x,y,rx,ry,color,opacity) {
     if (rx<=0 || ry<=0 || opacity<=0) return;
     g.save(); g.translate(x,y); g.scale(rx,ry);
@@ -536,115 +533,21 @@
     }
     g.closePath(); g.fill(); g.restore();
   }
-  function distantPine(g,x,base,height,width,rand) {
-    const lean=(rand()-.5)*width*.16;
-    const levels=11, profile=[];
-    for (let j=0;j<levels;j++) {
-      const q=(j+1)/levels, y=base-height+height*q;
-      profile.push({ y, radius:width*.47*pow(q,.85)*(.84+.25*rand()), step:height/levels });
-    }
-    g.beginPath(); g.moveTo(x+lean,base-height);
-    for (const p of profile) {
-      const offset=lean*(base-p.y)/height;
-      g.lineTo(x+offset+p.radius*.53,p.y-p.step*.53);
-      g.lineTo(x+offset+p.radius*1.04,p.y-p.step*.15);
-      g.lineTo(x+offset+p.radius*.76,p.y-p.step*.12);
-      g.lineTo(x+offset+p.radius*.82,p.y+p.step*.10);
-    }
-    g.lineTo(x+width*.04,base); g.lineTo(x+width*.035,base+height*.055);
-    g.lineTo(x-width*.035,base+height*.055); g.lineTo(x-width*.04,base);
-    for (let j=profile.length-1;j>=0;j--) {
-      const p=profile[j], offset=lean*(base-p.y)/height;
-      g.lineTo(x+offset-p.radius*.79,p.y+p.step*.04);
-      g.lineTo(x+offset-p.radius*1.01,p.y-p.step*.18);
-      g.lineTo(x+offset-p.radius*.52,p.y-p.step*.50);
-    }
-    g.closePath(); g.fill();
-  }
-  let sceneryHorizon=0;
   function paintScenery() {
-    const {w,h,dpr}=view;
-    scenery.width=back.width; scenery.height=back.height;
-    const g=scenery.getContext('2d'), rand=seeded(43829), next=(lo,hi)=>mix(lo,hi,rand());
-    const neutralScale=min(h/7.12,w/4.75);
-    const neutralFoot=view.cy+view.focus*cos(.085)*neutralScale*view.distance/(view.distance+view.focus*sin(.085));
-    const horizonShift=clamp((neutralFoot-neutralScale*.72)/h-.791,-.30,.06);
-    sceneryHorizon=(.791+horizonShift)*h;
-    g.setTransform(dpr,0,0,dpr,0,0);
-    const sky=g.createLinearGradient(0,0,0,h);
-    sky.addColorStop(0,skyColors.zenith); sky.addColorStop(.44+horizonShift*.52,skyColors.middle);
-    sky.addColorStop(.76+horizonShift,skyColors.horizon); sky.addColorStop(1,skyColors.floor);
-    g.fillStyle=sky; g.fillRect(0,0,w,h);
-    ellipseGlow(g,w*.54,h*.43,w*.62,h*.63,'52,103,107',.24);
-    ellipseGlow(g,w*.38,h*(.67+horizonShift),w*.50,h*.20,skyColors.haze,.14);
-    const starCount=Math.round(clamp(w*h/3400,75,420));
-    for (let i=0;i<starCount;i++) {
-      const x=rand()*w, y=pow(rand(),1.20)*h*.78, r=next(.32,1.0)*min(1.22,h/640+.18);
-      g.fillStyle='rgba(209,227,224,'+next(.18,.68)+')';
-      g.beginPath(); g.arc(x,y,r,0,TAU); g.fill();
-      if (i%34===0 && y<h*.56) sparkle(g,x,y,r*3.7,'rgba(204,232,224,.52)',.16);
-    }
-    function hill(x,layer) {
-      return h*(horizonShift+(layer===0?.708:.744) + .018*sin(x/w*7+layer*2.4) + .012*cos(x/w*11.2-layer) + .007*sin(x/w*23.7+layer));
-    }
-    for (let layer=0;layer<2;layer++) {
-      g.fillStyle=layer ? skyColors.hillNear : skyColors.hillFar;
-      g.beginPath(); g.moveTo(0,h);
-      for (let x=0;x<=w+4;x+=4) g.lineTo(x,hill(x,layer));
-      g.lineTo(w,h); g.closePath(); g.fill();
-      g.fillStyle=layer ? '#203b42' : '#28424a';
-      for (let x=-15;x<w+18;) {
-        const height=next(.009,.038)*h; distantPine(g,x,hill(x,layer)+2,height,height*next(.31,.60),rand);
-        x+=next(2.7,8)*max(.75,w/1500);
-      }
-    }
-    const ridge=x=>h*(horizonShift+.791+.020*sin(x/w*7.0-1.0)+.012*cos(x/w*13.3));
-    const floor=g.createLinearGradient(0,h*(.757+horizonShift),0,h);
-    floor.addColorStop(0,'#395359'); floor.addColorStop(.32,'#28464d'); floor.addColorStop(1,'#102731');
-    g.fillStyle=floor; g.beginPath(); g.moveTo(0,h);
-    for (let x=0;x<=w+4;x+=4) g.lineTo(x,ridge(x));
-    g.lineTo(w,h); g.closePath(); g.fill();
-    for (let layer=0;layer<2;layer++) {
-      for (let i=0;i<(layer?62:100);i++) {
-        const left=i%2===0, fraction=pow(rand(),1.5)*.44, x=w*(left?fraction:1-fraction);
-        const edge=pow(1-fraction/.47,1.5), height=h*next(.026,.11)*(layer?1:.58)*(.53+edge*1.65);
-        g.fillStyle=layer ? 'rgba(15,40,46,'+next(.70,.92)+')' : 'rgba(28,57,62,.76)';
-        distantPine(g,x,ridge(x)+next(-.005,.014)*h,height,height*next(.31,.52),rand);
-      }
-    }
-    ellipseGlow(g,w*.48,h*(.797+horizonShift),w*.55,h*.063,'127,164,160',.21);
-    for (let i=0;i<2000;i++) {
-      const x=rand()*w, y=next(.795+horizonShift,1)*h;
-      if (y<ridge(x)) continue;
-      const r=next(.28,1.05)*(1+(y/h-.8)*3);
-      g.fillStyle='rgba(143,176,176,'+next(.032,.15)+')'; g.fillRect(x,y,r*next(1.3,3.6),max(.5,r*.7));
-    }
-    const grain=document.createElement('canvas'); grain.width=grain.height=128;
-    const grainCtx=grain.getContext('2d'), pixels=grainCtx.createImageData(128,128);
-    for (let i=0;i<pixels.data.length;i+=4) {
-      const value=rand()<.5?230:5;
-      pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=value; pixels.data[i+3]=Math.floor(rand()*6);
-    }
-    grainCtx.putImageData(pixels,0,0); g.fillStyle=g.createPattern(grain,'repeat'); g.fillRect(0,0,w,h);
-    const vignette=g.createRadialGradient(w*.5,h*.50,min(h,w)*.12,w*.5,h*.5,max(w*.64,h*.71));
-    vignette.addColorStop(.1,'rgba(1,10,15,0)'); vignette.addColorStop(1,'rgba(1,10,15,.60)');
-    g.fillStyle=vignette; g.fillRect(0,0,w,h);
+    scenery.width=back.width;scenery.height=back.height;
+    const g=scenery.getContext('2d');g.setTransform(view.dpr,0,0,view.dpr,0,0);
+    NoelWorld.paintNight(g,view.w,view.h);
   }
   let previousBase='';
   function paintBackdrop() {
     const foot=project(0,.016,0), key=[foot.y.toFixed(1),foot.scale.toFixed(1),view.pitch.toFixed(3)].join('/');
-    if (previousBase===key) return;
+    if(previousBase===key)return;
     previousBase=key;
-    const g=background, {w,h,dpr}=view;
-    const targetHorizon=clamp(foot.y-foot.scale*.72,h*.37,h*.96);
-    const split=Math.round(sceneryHorizon*scenery.height/h);
-    g.setTransform(dpr,0,0,dpr,0,0);
-    g.drawImage(scenery,0,0,scenery.width,split,0,0,w,targetHorizon);
-    g.drawImage(scenery,0,split,scenery.width,scenery.height-split,0,targetHorizon,w,h-targetHorizon);
-    ellipseGlow(g,foot.x,foot.y+foot.scale*.06,foot.scale*2.9,foot.scale*.48,'159,172,141',.21);
-    ellipseGlow(g,foot.x,foot.y+foot.scale*.08,foot.scale*1.42,foot.scale*.28,'216,172,98',.19);
-    ellipseGlow(g,foot.x,foot.y,foot.scale*1.20,foot.scale*.143,'9,28,29',.81);
-    ellipseGlow(g,foot.x,foot.y,foot.scale*.35,foot.scale*.064,'5,18,19',.88);
+    const g=background;
+    g.setTransform(view.dpr,0,0,view.dpr,0,0);g.drawImage(scenery,0,0,view.w,view.h);
+    ellipseGlow(g,foot.x,foot.y,foot.scale*2.85,foot.scale*.53,'160,186,220',.22);
+    ellipseGlow(g,foot.x,foot.y,foot.scale*2.15,foot.scale*.33,'254,181,86',.37);
+    ellipseGlow(g,foot.x,foot.y+foot.scale*.02,foot.scale*1.15,foot.scale*.18,'255,216,153',.30);
   }
   const airRand=seeded(61453);
   const snow=Array.from({length:195},(_,i)=>({
@@ -739,9 +642,11 @@
   let paused=motion.matches, sceneTime=.6, wishAge=-1, previousTime=0, frameId=0, inView=true;
   let targetYaw=view.yaw, targetPitch=view.pitch, targetZoom=view.zoom;
   let spinAfter=0, wheelTimer=0, pinchStart=0, pinchZoom=1, dragged=false, dragTotal=0;
+  let spread=0, targetSpread=0;
+  root.dataset.form='tree';
   const pointers=new Map();
   function setPauseText() {
-    pauseButton.textContent=paused ? '播放动画' : '暂停动画';
+    const label=paused?'播放动画':'暂停动画';pauseButton.setAttribute('aria-label',label);pauseButton.title=label;
     root.dataset.paused=String(paused);
   }
   function savedView(snapshot) {
@@ -781,15 +686,22 @@
     }
     const blend=1-exp(-dt*(pointers.size?27:14));
     view.yaw=mix(view.yaw,targetYaw,blend); view.pitch=mix(view.pitch,targetPitch,blend); view.zoom=mix(view.zoom,targetZoom,blend);
+    const speed=targetSpread>spread?1.07:1.22;
+    spread=motion.matches?targetSpread:spread+clamp(targetSpread-spread,-speed*dt,speed*dt);
     updateView(); paintBackdrop();
     const wave=wishAge>=0 && !motion.matches ? wishAge/1.9 : -3;
     renderer(sceneTime,wave);
     const g=atmosphere;
     g.setTransform(view.dpr,0,0,view.dpr,0,0); g.clearRect(0,0,view.w,view.h);
     const flare=wishAge<0?0:motion.matches ? .58*pow(sin(Math.PI*clamp(wishAge/1.35,0,1)),2) : .98*exp(-pow((wishAge-2.0)*2.7,2));
+    rearInk.setTransform(view.dpr,0,0,view.dpr,0,0);rearInk.clearRect(0,0,view.w,view.h);
+    NoelWorld.drawSkyMotion(rearInk,view,sceneTime);
+    NoelWorld.drawParcels(rearInk,g,view,project,presents,sceneTime,smooth(0,1,spread));
+    NoelWorld.drawGlitter(g,view,project,sceneTime,spread);
     topper(g,sceneTime,flare); wishTrail(g,wishAge,motion.matches); snowfield(g,sceneTime);
+    cards.update(view,project,sceneTime,spread);
     const settling=abs(view.yaw-targetYaw)+abs(view.pitch-targetPitch)+abs(view.zoom-targetZoom)>.00012;
-    if (!paused || wishAge>=0 || settling) requestFrame(); else previousTime=0;
+    if (!paused || wishAge>=0 || settling || spread!==targetSpread) requestFrame(); else previousTime=0;
   }
   function resize() {
     const rect=stage.getBoundingClientRect();
@@ -798,14 +710,20 @@
     const w=Math.round(rect.width), h=Math.round(rect.height);
     if (view.w===w && view.h===h && view.dpr===dpr && treeCanvas.width===Math.round(w*dpr)) return;
     view.w=w; view.h=h; view.dpr=dpr;
-    for (const c of [back,treeCanvas,air]) { c.width=max(1,Math.round(w*dpr)); c.height=max(1,Math.round(h*dpr)); }
+    for (const c of [back,rearPresents,treeCanvas,air]) { c.width=max(1,Math.round(w*dpr)); c.height=max(1,Math.round(h*dpr)); }
     updateView(); paintScenery(); previousBase=''; paintBackdrop(); requestFrame();
   }
-  function lightTree() {
-    wishAge=0;
-    status.textContent=motion.matches?'树顶金星已点亮。':'星光正沿着灯串升到树顶。';
+  function setDispersed(wanted) {
+    const next=wanted?1:0;
+    if(next===targetSpread)return;
+    targetSpread=next;wishAge=0;
+    root.dataset.form=wanted?'stars':'tree';
+    lightButton.setAttribute('aria-pressed',String(wanted));
+    lightButton.querySelector('.spread-label').textContent=wanted?'聚成圣诞树':'散开星光';
+    status.textContent=wanted?'星光和礼盒已散开，可以点相框看贺卡。':'星光正重新聚成圣诞树。';
     requestFrame();
   }
+  function lightTree() {setDispersed(!targetSpread);}
   function togglePause() {
     paused=!paused; if (paused) wishAge=-1;
     setPauseText(); status.textContent=paused?'动画已暂停。':'动画正在播放。';
@@ -865,6 +783,7 @@
   pauseButton.addEventListener('click',togglePause);
   document.addEventListener('keydown',e=>{
     const onPage=document.body.classList.contains('noel-poster') && (e.target===document.body || e.target===document.documentElement);
+    if (cards.isOpen()) return;
     if ((!root.contains(e.target) && !onPage) || e.ctrlKey || e.altKey || e.metaKey) return;
     switch (e.key) {
       case 'ArrowLeft': targetYaw-=.16; break;
@@ -897,6 +816,8 @@
     e.preventDefault(); useSoftware(); view.w=0; resize();
   },{once:true});
   window.addEventListener('openai:set_globals',e=>savedView(e.detail?.globals?.widgetState));
+  root.addEventListener('noel:reveal',()=>setDispersed(true));
+  NoelHands.connect(root,setDispersed,cards);
   setPauseText(); savedView(window.openai?.widgetState); resize();
 })();
 </script>

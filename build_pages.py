@@ -1,10 +1,14 @@
 from datetime import datetime, timezone
 from pathlib import Path
+import shutil
+
+from build_hand import build_hand
 
 
 # A calendar month after the first successful Pages deployment.
 CLOSE_AT = datetime(2027, 1, 11, 14, 14, 54, tzinfo=timezone.utc)
 SOURCE = Path(__file__).with_name('index.html')
+SITE_FILES = ('winter.css', 'winter-world.js', 'hand-control.js', 'keepsakes.webp')
 
 NOT_FOUND = '''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -42,6 +46,11 @@ def build_site(output: Path, now: datetime) -> None:
     home = output / 'index.html'
     if now >= CLOSE_AT:
         home.unlink(missing_ok=True)
+        for name in SITE_FILES:
+            (output / name).unlink(missing_ok=True)
+        hand = output / 'hand'
+        if hand.is_dir():
+            shutil.rmtree(hand)
         return
 
     source = SOURCE.read_bytes().decode('utf-8')
@@ -50,6 +59,9 @@ def build_site(output: Path, now: datetime) -> None:
     guard = VISITOR_CHECK.replace('__CLOSE_AT_MS__', str(int(CLOSE_AT.timestamp()) * 1000))
     page = source.replace('</title>', '</title>\n' + guard, 1)
     home.write_bytes(page.encode('utf-8'))
+    for name in SITE_FILES:
+        shutil.copyfile(SOURCE.parent / name, output / name)
+    build_hand(output / 'hand')
 
 
 if __name__ == '__main__':
