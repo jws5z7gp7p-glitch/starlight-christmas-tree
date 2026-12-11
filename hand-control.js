@@ -18,11 +18,12 @@
   function connect(root,onShape,cards) {
     const button=root.querySelector('.gesture-switch'), label=button.querySelector('.gesture-label');
     const note=root.querySelector('.gesture-message'), cursor=root.querySelector('.hand-cursor');
-    let model=null,stream=null,video=null,frame=0,session=0,active=false,loading=false,modelPromise=null;
+    let model=null,stream=null,video=null,frame=0,session=0,active=false,loading=false,download=null;
     let lastTime=-1,lastInference=0,missingTime=0,candidate='',since=0,stable='',handCard=false,aim=null;
     function say(message) { if(note.textContent!==message)note.textContent=message; note.hidden=!message; }
     function releaseCamera() {
       if(frame) cancelAnimationFrame(frame);frame=0;
+      download?.abort();download=null;
       stream?.getTracks().forEach(track=>track.stop());stream=null;
       if(video){video.pause();video.srcObject=null;video.remove();video=null;}
       active=false;loading=false;lastTime=-1;lastInference=0;missingTime=0;aim=null;
@@ -30,14 +31,51 @@
       cursor.hidden=true;root.dataset.hand='off';button.setAttribute('aria-pressed','false');label.textContent='手势互动';
     }
     function stop(){session++;releaseCamera();say('');}
-    function fetchModel() {
-      if(!modelPromise)modelPromise=(async()=>{
-        const {FilesetResolver,HandLandmarker}=await import('./hand/vision_bundle.mjs');
-        const base=new URL('./hand/',document.baseURI);
-        const files=await FilesetResolver.forVisionTasks(new URL('wasm',base).href);
-        return HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:new URL('hand_landmarker.task',base).href,delegate:'CPU'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.48,minHandPresenceConfidence:.48,minTrackingConfidence:.50});
-      })().catch(err=>{modelPromise=null;throw err;});
-      return modelPromise;
+    async function fetchModel(signal,report) {
+      const {FilesetResolver,HandLandmarker}=await import('./hand/vision_bundle.mjs');
+      const base=new URL('./hand/',document.baseURI);
+      const files=await FilesetResolver.forVisionTasks(new URL('wasm',base).href);
+      const settings={runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.48,minHandPresenceConfidence:.48,minTrackingConfidence:.50};
+      if(typeof DecompressionStream!=='function') {
+        return HandLandmarker.createFromOptions(files,{...settings,baseOptions:{modelAssetPath:new URL('hand_landmarker.task',base).href,delegate:'CPU'}});
+      }
+      const list=await fetch(new URL('downloads.json',base),{signal});
+      if(!list.ok)throw new Error('Hand asset manifest unavailable');
+      const manifest=await list.json(),wasm=files.wasmBinaryPath.includes('nosimd')?manifest.basic:manifest.simd;
+      const groups=[wasm,manifest.model],parts=groups.map(()=>[]),queue=[];
+      groups.forEach((group,g)=>group.forEach(([name,size],i)=>queue.push({g,i,name,size})));
+      const total=queue.reduce((sum,item)=>sum+item.size,0);
+      let received=0,next=0,lastPercent=-1;
+      async function worker() {
+        while(next<queue.length){
+          const job=queue[next++];let block;
+          for(let attempt=0;attempt<3;attempt++){
+            if(signal.aborted)throw new DOMException('Cancelled','AbortError');
+            const request=new AbortController(),cancel=()=>request.abort();
+            signal.addEventListener('abort',cancel,{once:true});
+            const deadline=setTimeout(cancel,45000);
+            try {
+              const reply=await fetch(new URL(job.name,base),{signal:request.signal});
+              if(!reply.ok)throw new Error('Hand asset unavailable');
+              block=await reply.arrayBuffer();
+              if(block.byteLength!==job.size)throw new Error('Incomplete hand asset');
+              break;
+            } catch(err) {if(signal.aborted||attempt===2)throw err;}
+            finally {clearTimeout(deadline);signal.removeEventListener('abort',cancel);}
+          }
+          parts[job.g][job.i]=block;received+=block.byteLength;
+          const percent=Math.min(99,Math.floor(100*received/total));
+          if(percent!==lastPercent){report('正在加载手势识别 '+percent+'%');lastPercent=percent;}
+        }
+      }
+      await Promise.all(Array.from({length:6},()=>worker()));
+      const inflate=blocks=>new Response(new Blob(blocks).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      const [binary,weights]=await Promise.all(parts.map(inflate));
+      if(signal.aborted)throw new DOMException('Cancelled','AbortError');
+      const binaryURL=URL.createObjectURL(new Blob([binary],{type:'application/wasm'}));
+      report('正在启动手势识别…');
+      try {return await HandLandmarker.createFromOptions({...files,wasmBinaryPath:binaryURL},{...settings,baseOptions:{modelAssetBuffer:new Uint8Array(weights),delegate:'CPU'}});}
+      finally {URL.revokeObjectURL(binaryURL);}
     }
     function consider(pose,now) {
       const rect=root.getBoundingClientRect(),x=rect.left+Math.min(.97,Math.max(.03,pose.x))*rect.width,y=rect.top+Math.min(.97,Math.max(.03,pose.y))*rect.height;
@@ -78,7 +116,12 @@
         video=document.createElement('video');video.muted=true;video.playsInline=true;video.autoplay=true;video.setAttribute('aria-hidden','true');video.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none';
         root.append(video);video.srcObject=media;await video.play();
         if(id!==session)return;
-        say('正在加载手势识别…');model=await fetchModel();
+        if(!model){
+          say('正在加载手势识别 0%');const controller=new AbortController();download=controller;
+          const loaded=await fetchModel(controller.signal,message=>{if(id===session)say(message);});
+          if(id!==session){loaded.close();return;}
+          model=loaded;download=null;
+        }
         if(id!==session)return;
         active=true;loading=false;button.setAttribute('aria-pressed','true');label.textContent='关闭手势';root.dataset.hand='waiting';say('请将一只手放到镜头前。');
         frame=requestAnimationFrame(tick);

@@ -1,6 +1,8 @@
 """Prepare the optional on-device hand tracker as same-origin, pinned static assets."""
+import gzip
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -43,3 +45,20 @@ def build_hand(output):
     )
     (output / "hand_landmarker.task").write_bytes(model)
     shutil.copyfile(Path(__file__).with_name("hand-license.txt"), output / "LICENSE.txt")
+
+    # Small, independently cacheable pieces also work on slow mobile connections.
+    manifest = {}
+    chunk_bytes = 256 * 1024
+    pieces = output / 'parts'
+    pieces.mkdir(exist_ok=True)
+    for name, source in [('model', 'hand_landmarker.task'), ('simd', 'wasm/vision_wasm_internal.wasm'), ('basic', 'wasm/vision_wasm_nosimd_internal.wasm')]:
+        packed = gzip.compress((output / source).read_bytes(), compresslevel=7, mtime=0)
+        parts = []
+        version = hashlib.sha256(packed).hexdigest()[:12]
+        for index, offset in enumerate(range(0, len(packed), chunk_bytes)):
+            filename = f'parts/{name}-{version}-{index:02d}.bin'
+            data = packed[offset:offset + chunk_bytes]
+            (output / filename).write_bytes(data)
+            parts.append([filename, len(data)])
+        manifest[name] = parts
+    (output / 'downloads.json').write_text(json.dumps(manifest, separators=(',', ':')), encoding='utf-8')

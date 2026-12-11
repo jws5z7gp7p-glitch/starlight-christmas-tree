@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from hashlib import sha256
 from pathlib import Path
 import shutil
 
@@ -54,6 +55,11 @@ def build_site(output: Path, now: datetime) -> None:
         return
 
     source = SOURCE.read_bytes().decode('utf-8')
+    for name in SITE_FILES:
+        reference = f'="./{name}"'
+        if reference in source:
+            version = sha256((SOURCE.parent / name).read_bytes()).hexdigest()[:12]
+            source = source.replace(reference, f'="./{name}?v={version}"')
     if source.count('</title>') != 1:
         raise ValueError('Expected one page title in index.html')
     guard = VISITOR_CHECK.replace('__CLOSE_AT_MS__', str(int(CLOSE_AT.timestamp()) * 1000))
