@@ -18,6 +18,7 @@
   function connect(root,onShape,cards) {
     const button=root.querySelector('.gesture-switch'), label=button.querySelector('.gesture-label');
     const note=root.querySelector('.gesture-message'), cursor=root.querySelector('.hand-cursor');
+    const outline=NoelOutline.createReader();
     let model=null,stream=null,video=null,frame=0,session=0,active=false,loading=false,download=null;
     let lastTime=-1,lastInference=0,missingTime=0,candidate='',since=0,stable='',handCard=false,aim=null;
     function say(message) { if(note.textContent!==message)note.textContent=message; note.hidden=!message; }
@@ -28,6 +29,7 @@
       if(video){video.pause();video.srcObject=null;video.remove();video=null;}
       active=false;loading=false;lastTime=-1;lastInference=0;missingTime=0;aim=null;
       if(handCard)cards.close();handCard=false;stable='';candidate='';since=0;
+      outline.reset();delete root.dataset.tracker;delete note.dataset.download;
       cursor.hidden=true;root.dataset.hand='off';button.setAttribute('aria-pressed','false');label.textContent='手势互动';
     }
     function stop(){session++;releaseCamera();say('');}
@@ -53,7 +55,7 @@
             if(signal.aborted)throw new DOMException('Cancelled','AbortError');
             const request=new AbortController(),cancel=()=>request.abort();
             signal.addEventListener('abort',cancel,{once:true});
-            const deadline=setTimeout(cancel,45000);
+            const deadline=setTimeout(cancel,90000);
             try {
               const reply=await fetch(new URL(job.name,base),{signal:request.signal});
               if(!reply.ok)throw new Error('Hand asset unavailable');
@@ -65,17 +67,44 @@
           }
           parts[job.g][job.i]=block;received+=block.byteLength;
           const percent=Math.min(99,Math.floor(100*received/total));
-          if(percent!==lastPercent){report('正在加载手势识别 '+percent+'%');lastPercent=percent;}
+          if(percent!==lastPercent){report('精细识别加载中 '+percent+'%');lastPercent=percent;}
         }
       }
-      await Promise.all(Array.from({length:6},()=>worker()));
+      await Promise.all(Array.from({length:3},()=>worker()));
       const inflate=blocks=>new Response(new Blob(blocks).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
       const [binary,weights]=await Promise.all(parts.map(inflate));
       if(signal.aborted)throw new DOMException('Cancelled','AbortError');
       const binaryURL=URL.createObjectURL(new Blob([binary],{type:'application/wasm'}));
-      report('正在启动手势识别…');
+      report('正在启用精细识别…');
       try {return await HandLandmarker.createFromOptions({...files,wasmBinaryPath:binaryURL},{...settings,baseOptions:{modelAssetBuffer:new Uint8Array(weights),delegate:'CPU'}});}
       finally {URL.revokeObjectURL(binaryURL);}
+    }
+    async function enhance(id) {
+      const controller=new AbortController();download=controller;
+      note.dataset.download='精细识别加载中 0%';
+      try {
+        const loaded=await fetchModel(controller.signal,message=>{if(id===session)note.dataset.download=message;});
+        if(id!==session){loaded.close();return;}
+        model=loaded;root.dataset.tracker='landmarks';
+      } catch(error) {
+        // The silhouette tracker stays live when the optional download is interrupted.
+        controller.abort();
+      } finally {
+        if(download===controller)download=null;
+        if(id===session)delete note.dataset.download;
+      }
+    }
+    function cameraPose(now) {
+      if(model) {
+        try {
+          const found=model.detectForVideo(video,now).landmarks;
+          return found.length?readPose(found[0],video.videoWidth/video.videoHeight,stable==='pinch'):null;
+        } catch(error) {
+          const failed=model;model=null;root.dataset.tracker='outline';
+          try{failed.close();}catch(ignored){}
+        }
+      }
+      return outline.read(video);
     }
     function consider(pose,now) {
       const rect=root.getBoundingClientRect(),x=rect.left+Math.min(.97,Math.max(.03,pose.x))*rect.width,y=rect.top+Math.min(.97,Math.max(.03,pose.y))*rect.height;
@@ -94,12 +123,12 @@
       if(!document.hidden && video && video.readyState>=2 && video.currentTime!==lastTime && now-lastInference>=77) {
         lastTime=video.currentTime;lastInference=now;
         try {
-          const found=model.detectForVideo(video,now).landmarks;
-          if(found.length) {
-            missingTime=0;say('张开手掌散开 · 握拳聚拢 · 捏合看卡');consider(readPose(found[0],video.videoWidth/video.videoHeight,stable==='pinch'),now);
+          const pose=cameraPose(now);
+          if(pose) {
+            missingTime=0;say('张开手掌散开 · 握拳聚拢 · 捏合看卡');consider(pose,now);
           } else {
             missingTime ||= now;
-            if(now-missingTime>420){cursor.hidden=true;candidate='';stable='';aim=null;root.dataset.hand='waiting';if(handCard){cards.close();handCard=false;}say('请将一只手放到镜头前。');}
+            if(now-missingTime>420){cursor.hidden=true;candidate='';stable='';aim=null;if(root.dataset.hand!=='waiting')root.dataset.hand='waiting';if(handCard){cards.close();handCard=false;}say('手掌朝向镜头，张开五指开始。');}
           }
         } catch(error) {stop();say('手势识别暂时不可用，可以点按下方按钮。');return;}
       }
@@ -116,15 +145,9 @@
         video=document.createElement('video');video.muted=true;video.playsInline=true;video.autoplay=true;video.setAttribute('aria-hidden','true');video.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none';
         root.append(video);video.srcObject=media;await video.play();
         if(id!==session)return;
-        if(!model){
-          say('正在加载手势识别 0%');const controller=new AbortController();download=controller;
-          const loaded=await fetchModel(controller.signal,message=>{if(id===session)say(message);});
-          if(id!==session){loaded.close();return;}
-          model=loaded;download=null;
-        }
-        if(id!==session)return;
-        active=true;loading=false;button.setAttribute('aria-pressed','true');label.textContent='关闭手势';root.dataset.hand='waiting';say('请将一只手放到镜头前。');
+        active=true;loading=false;button.setAttribute('aria-pressed','true');label.textContent='关闭手势';root.dataset.hand='waiting';root.dataset.tracker=model?'landmarks':'outline';say('手掌朝向镜头，张开五指开始。');
         frame=requestAnimationFrame(tick);
+        if(!model)void enhance(id);
       } catch(error) {
         if(id!==session)return;
         releaseCamera();

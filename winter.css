@@ -21,6 +21,7 @@ h1 em { display: block; margin: .06em 0 0 .12em; font-weight: 400; color: #f5dfb
 .camera-icon::after { content: ""; position: absolute; width: 4px; height: 4px; border: 1px solid currentColor; border-radius: 50%; top: 1.3px; left: 4px; }
 .gesture-message { position: absolute; z-index: 6; right: max(26px,env(safe-area-inset-right)); top: max(75px,calc(env(safe-area-inset-top) + 62px)); max-width: min(300px,85vw); background: #09172bf2; border: 1px solid #99babb55; border-radius: 10px; padding: 10px 13px; color: #e4eff0; font-size: 12px; line-height: 1.65; }
 .hand-cursor { z-index: 5; pointer-events: none; position: absolute; width: 26px; height: 26px; border: 1.5px solid #f9dfa0; border-radius: 50%; box-shadow: 0 0 12px #ffdf8d99,inset 0 0 8px #ffdf8d63; margin: -13px; }
+.gesture-message[data-download]::after { content: attr(data-download); display: block; font-size: 10px; color: #b8d0dc; }
 .winter-footer { position: absolute; z-index: 4; bottom: max(23px,calc(env(safe-area-inset-bottom) + 12px)); left: 50%; transform: translateX(-50%); text-align: center; width: max-content; max-width: 98%; }
 .winter-actions { display: inline-flex; align-items: center; gap: 8px; }
 .control { border-radius: 25px; min-height: 44px; padding: 0 19px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 9px #0003; }

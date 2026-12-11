@@ -9,7 +9,7 @@ from build_hand import build_hand
 # A calendar month after the first successful Pages deployment.
 CLOSE_AT = datetime(2027, 1, 11, 14, 14, 54, tzinfo=timezone.utc)
 SOURCE = Path(__file__).with_name('index.html')
-SITE_FILES = ('winter.css', 'winter-world.js', 'hand-control.js', 'keepsakes.webp')
+SITE_FILES = ('winter.css', 'winter-world.js', 'hand-outline.js', 'hand-control.js', 'keepsakes.webp')
 
 NOT_FOUND = '''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
