@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071820">
+<title>星夜圣诞树</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { width: 100%; margin: 0; }
+  body { background: #071820; color: #efe9d7; font: 15px/1.5 "Inter","Microsoft YaHei UI","PingFang SC",sans-serif; }
+  .noel-poster #winter-particle-tree { position: relative; overflow: hidden; }
+  .noel-poster #winter-particle-tree .winter-stage { aspect-ratio: auto; height: 100vh; height: 100svh; }
+  .noel-poster #winter-particle-tree .winter-footer {
+    position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 20px; padding: 40px max(4vw,env(safe-area-inset-right)) max(3.7vh,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));
+    background: linear-gradient(transparent,rgba(3,13,18,.65)); pointer-events: none;
+  }
+  .noel-poster #winter-particle-tree .winter-signature {
+    display: block; margin: 0 0 5px; font: italic clamp(23px,3vw,46px)/1.08 "Cormorant Garamond","Baskerville","Georgia","Times New Roman",serif;
+    color: #f3e1bf; letter-spacing: -.035em;
+  }
+  .noel-poster #winter-particle-tree .winter-hint { color: #bfcecc; font-size: 12px; letter-spacing: .06em; }
+  .noel-poster .winter-actions { pointer-events: auto; }
+  .noel-poster .btn {
+    min-height: 42px; padding: 0 17px; font: 500 13px/1 "Inter","Microsoft YaHei UI","PingFang SC",sans-serif;
+    border: 1px solid #9bb5b257; border-radius: 24px; color: #e2e7de; background: #0c2229d9;
+    cursor: pointer; transition: background .2s,border-color .2s,transform .2s;
+  }
+  .noel-poster .winter-light { color: #ffe4ae; border-color: #bda16c94; background: #23281fdc; }
+  .noel-poster .winter-light::before { content: "✧"; margin-right: .5em; font: 17px/1 Georgia,serif; vertical-align: -.04em; }
+  .noel-poster .btn:hover { border-color: #dbc58d; background: #243633; }
+  .noel-poster .btn:active { transform: translateY(1px); }
+  .noel-poster .btn:focus-visible { outline: 2px solid #fff2cc; outline-offset: 4px; }
+  .noel-poster .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  @media (max-width: 610px) {
+    .noel-poster #winter-particle-tree .winter-footer { flex-direction: column; align-items: center; gap: 13px; padding: 22px 12px max(16px,env(safe-area-inset-bottom)); text-align: center; }
+    .noel-poster #winter-particle-tree .winter-signature { font-size: 26px; }
+    .noel-poster #winter-particle-tree .winter-hint { font-size: 11px; }
+    .noel-poster .btn { min-height: 44px; }
+  }
+  @media (max-height: 480px) and (orientation: landscape) {
+    .noel-poster #winter-particle-tree .winter-footer { flex-direction: row; align-items: flex-end; padding: 8px 16px; }
+    .noel-poster #winter-particle-tree .winter-signature { font-size: 22px; }
+  }
+</style>
+<meta name="description" content="送你一棵会发光的圣诞树。拖动可以旋转，点一下，让星光沿灯串绕到树顶。">
+<meta name="robots" content="noindex">
+<style>
+/* Reserve the hosting provider's bottom branding area on shared pages. */
+.noel-poster #winter-particle-tree .winter-footer {
+  bottom: max(63px, calc(env(safe-area-inset-bottom) + 52px));
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  .noel-poster #winter-particle-tree {
+    display: grid;
+    grid-template-rows: minmax(0,1fr) auto;
+    height: 100vh;
+    height: 100svh;
+    padding-bottom: max(66px, calc(env(safe-area-inset-bottom) + 56px));
+    background: #0d222a;
+  }
+  .noel-poster #winter-particle-tree .winter-stage { height: 100%; min-height: 0; }
+  .noel-poster #winter-particle-tree .winter-footer {
+    position: static; flex-direction: column; align-items: center; gap: 7px;
+    text-align: center; padding: 5px 10px 8px; background: #0d222a;
+  }
+  .noel-poster #winter-particle-tree .winter-signature { font-size: 26px; margin-bottom: 3px; }
+}
+
+</style>
+</head>
+<body class="noel-poster">
+<!-- winter-scene-start -->
+<div id="winter-particle-tree">
+  <style>
+    #winter-particle-tree .winter-stage { position: relative; width: 100%; aspect-ratio: 1.55; overflow: hidden; isolation: isolate; touch-action: none; cursor: grab; user-select: none; }
+    #winter-particle-tree .winter-stage.is-dragging { cursor: grabbing; }
+    #winter-particle-tree .winter-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+    #winter-particle-tree .winter-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding-block-start: .5rem; }
+    #winter-particle-tree .winter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+    #winter-particle-tree .winter-signature, #winter-particle-tree .winter-touch { display: none; }
+    @media (pointer: coarse) {
+      #winter-particle-tree .winter-mouse { display: none; }
+      #winter-particle-tree .winter-touch { display: inline; }
+    }
+    @media (max-width: 510px) {
+      #winter-particle-tree .winter-stage { aspect-ratio: .86; }
+    }
+  </style>
+  <div class="winter-stage" role="img" aria-label="夜雪中，一棵立体圣诞树由翡翠色松针粒子组成，金色灯串绕过红色挂球，树顶是一颗金星。">
+    <canvas class="winter-back" aria-hidden="true"></canvas>
+    <canvas class="winter-tree" aria-hidden="true"></canvas>
+    <canvas class="winter-air" aria-hidden="true"></canvas>
+  </div>
+  <div class="winter-footer">
+    <div>
+      <span class="winter-signature" aria-hidden="true" lang="en">Merry Christmas</span>
+      <span class="winter-hint text-small"><span class="winter-mouse">拖动旋转 · 滚轮缩放</span><span class="winter-touch">单指旋转 · 双指缩放</span></span>
+    </div>
+    <div class="winter-actions">
+      <button type="button" class="btn btn-primary winter-light">点亮星光</button>
+      <button type="button" class="btn btn-ghost winter-pause">暂停动画</button>
+    </div>
+  </div>
+  <span class="sr-only winter-status" role="status" aria-live="polite"></span>
+</div>
+<script>
+(() => {
+  'use strict';
+  const root = document.getElementById('winter-particle-tree');
+  if (!root || root.dataset.mounted) return;
+  root.dataset.mounted = 'true';
+  const stage = root.querySelector('.winter-stage');
+  const back = root.querySelector('.winter-back');
+  const model = root.querySelector('.winter-tree');
+  const air = root.querySelector('.winter-air');
+  const lightButton = root.querySelector('.winter-light');
+  const pauseButton = root.querySelector('.winter-pause');
+  const status = root.querySelector('.winter-status');
+  const TAU = Math.PI * 2;
+  const { sin, cos, pow, sqrt, abs, min, max, exp } = Math;
+  const clamp = (n, lo, hi) => max(lo, min(hi, n));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => { const p = clamp((x - a) / (b - a), 0, 1); return p * p * (3 - 2 * p); };
+  function seeded(seed) {
+    return () => {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let n = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      n = n + Math.imul(n ^ n >>> 7, 61 | n) ^ n;
+      return ((n ^ n >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const random = seeded(251224);
+  const between = (a, b) => mix(a, b, random());
+  const choose = values => values[Math.floor(random() * values.length)];
+  const palette = {
+    shadow: ['#164937','#205a42','#174f3c','#2b6045'],
+    pine: ['#317754','#35825d','#458760','#2b7559','#55946c','#4b8963'],
+    tips: ['#78ad8c','#99bfa1','#68aa85','#a2c5a7','#7bb49a'],
+    frost: ['#c1ddd2','#a0caba','#d3e1d3','#b3cec4'],
+    bark: ['#594a35','#493e30','#736049','#473c2c'],
+    wire: ['#a68142','#b69355','#c6a366','#dcc289'],
+    fairy: ['#ffca78','#ffdf9d','#ffce83','#ffedbe','#ffbb67'],
+    red: ['#cc4140','#bc3436','#d44e46','#a72e39'],
+    gold: ['#dfac5b','#e5b977','#c99a52','#edc987'],
+    ice: ['#749e9d','#9bbab2','#bdd1bf','#567e83']
+  };
+  const NEEDLE = 0, GRAIN = 1, ORNAMENT = 2, THREAD = 3, LAMP = 4, GLINT = 5;
+  const solids = [], lights = [], branchTips = [];
+  const rgbCache = new Map();
+  function rgb(hex) {
+    if (!rgbCache.has(hex)) {
+      const n = parseInt(hex.slice(1), 16);
+      rgbCache.set(hex, [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]);
+    }
+    return rgbCache.get(hex);
+  }
+  function particle(x, y, z, size, kind, color, dx = 1, dy = 0, dz = 0) {
+    const point = { x, y, z, size, kind, color, dx, dy, dz, phase: between(0, TAU) };
+    (kind >= LAMP ? lights : solids).push(point);
+  }
+  function garland(t) {
+    const a = -.68 + TAU * (t * 4.13 + .017 * sin(t * TAU * 2.1));
+    const outer = .025 + 2.01 * pow(1 - t, .87);
+    const arc = a * 3 + .8 * sin(a);
+    const r = outer * (.981 + .035 * sin(arc));
+    return { a, r, x: cos(a) * r, y: .80 + 4.53 * t - .092 * (1 - t) * (1 - cos(arc)), z: sin(a) * r };
+  }
+  function pineTree() {
+    for (let i = 0; i < 1800; i++) {
+      const t = pow(random(), 1.65), a = between(0, TAU), r = mix(.127, .014, t) * between(.82, 1);
+      particle(cos(a) * r, .035 + 5.31 * t, sin(a) * r, between(.030,.082), NEEDLE, choose(palette.bark), .07 * sin(a), 1, .07 * cos(a));
+    }
+    const levels = 17;
+    for (let level = 0; level < levels; level++) {
+      const h = level / (levels - .35);
+      const arms = Math.round(mix(13, 5, h));
+      const heading = level * 2.39996 + between(-.16, .16);
+      for (let arm = 0; arm < arms; arm++) {
+        const angle = heading + (arm + between(-.20,.20)) * TAU / arms;
+        const radius = (2.02 * pow(1 - h, .87) + .035) * between(.83,1.075);
+        const y0 = .92 + 4.36 * h + between(-.065,.065) * (1 - .55 * h);
+        const curl = between(-.19,.19);
+        const droop = between(.32,.58) * (1 - .70 * h);
+        const tipLift = between(.07,.25) * (1 - .4 * h);
+        const frosted = random() < .31;
+        function axis(s) {
+          const a = angle + curl * s * s, r = radius * (.023 + .977 * s);
+          return { x: r*cos(a), z: r*sin(a), y: y0 - droop*sin(Math.PI*s*.92) + tipLift*s*s, a };
+        }
+        const stations = Math.round(mix(17, 7, h));
+        for (let j = 0; j <= stations; j++) {
+          const s = .065 + .925 * j / stations;
+          const pos = axis(s), ca = cos(pos.a), sa = sin(pos.a);
+          const fan = radius * (.035 + .137 * pow(sin(Math.PI*s), .80)) + .014;
+          for (const side of [-1,1]) {
+            const width = fan * between(.78,1.20);
+            const reach = radius * (.06 + .13 * (1-s)) + .025;
+            const lift = between(.024,.111) * (1 - .4 * h);
+            const count = Math.round(mix(6, 3, h));
+            for (let k = 0; k < count; k++) {
+              const f = (k + random() * .8) / count;
+              const spread = width * side * sin(f * 1.43);
+              const along = reach * f;
+              const x = pos.x + ca*along - sa*spread;
+              const z = pos.z + sa*along + ca*spread;
+              const y = pos.y + lift*f*f - .038*sin(f*Math.PI) + between(-.021,.021);
+              const bright = random();
+              let color = choose(s < .42 && bright < .62 ? palette.shadow : palette.pine);
+              if (s + f * .50 > 1.00 && bright < .62) color = choose(palette.tips);
+              if (frosted && s > .53 && f > .53 && bright < .66) color = choose(palette.frost);
+              const dirX = ca * (.32 + .55*s) - sa*side*(.70-.28*s);
+              const dirZ = sa * (.32 + .55*s) + ca*side*(.70-.28*s);
+              particle(x, y, z, between(.039,.084)*(1-.32*h), NEEDLE, color, dirX, .36 + f*.5, dirZ);
+              if (k % 2 === 0 && s > .22) {
+                particle(x + between(-.018,.018), y + between(.009,.041), z + between(-.018,.018),
+                  between(.013,.033), GRAIN, choose(bright > .77 ? palette.tips : palette.pine));
+              }
+            }
+          }
+          particle(pos.x,pos.y,pos.z,between(.034,.068),NEEDLE,choose(s < .5 ? palette.shadow : palette.pine),ca,.17,sa);
+        }
+        const tip = axis(.98);
+        branchTips.push({ ...tip, h, radius, axis });
+      }
+    }
+    for (let i = 0; i < 500; i++) {
+      const t = random(), a = between(0,TAU), r = pow(1-t,.9)*between(.015,.18);
+      particle(r*cos(a), 4.93+t*.49, r*sin(a), between(.025,.062), NEEDLE, choose(random()<.38 ? palette.tips : palette.pine), cos(a)*.6,1,sin(a)*.6);
+    }
+  }
+  function decorations() {
+    for (let i = 0; i <= 1930; i++) {
+      const t = i / 1930, p = garland(t);
+      particle(p.x,p.y,p.z,between(.013,.024),THREAD,choose(palette.wire));
+      if (i % 2 === 0) {
+        const dr = .018 * sin(i*.045);
+        const offset = .022 + .068 * (1-t) * (.5+.5*sin(p.a*4.0));
+        particle((p.r+dr)*cos(p.a),p.y-offset,(p.r+dr)*sin(p.a),between(.011,.019),THREAD,choose(palette.wire));
+      }
+      if (i % 12 === 0) {
+        const color = choose(palette.fairy);
+        particle(p.x,p.y,p.z,between(.19,.32), i % 48 === 0 ? GLINT : LAMP, color);
+        particle(p.x,p.y,p.z,.026,THREAD,'#ffebc4');
+      }
+    }
+    for (const b of branchTips) {
+      for (let j=0;j<(b.h<.76?2:1);j++) {
+        const p = b.axis(j===0 ? between(.86,1.0) : between(.57,.83));
+        particle(p.x*1.018,p.y+between(.029,.062),p.z*1.018,between(.19,.37),random()<.34 ? GLINT : LAMP,choose(palette.fairy));
+      }
+    }
+    const occupied=new Set();
+    const tiers = 8;
+    for (let j=0;j<tiers;j++) {
+      const h = (j+.14)/tiers, number = Math.round(mix(10,3,h));
+      for (let k=0;k<number;k++) {
+        const a = (k+between(-.19,.19))*TAU/number + j*2.36;
+        let nearest=null, best=Infinity;
+        for (const b of branchTips) {
+          if (occupied.has(b)) continue;
+          const score=pow((h-b.h)*8,2)+1-cos(a-b.a);
+          if (score<best) { best=score; nearest=b; }
+        }
+        if (!nearest) continue;
+        occupied.add(nearest);
+        const anchor=nearest.axis(between(.85,.99)), x=anchor.x, z=anchor.z;
+        const size = between(.116,.179)*(1-.44*h), drop=between(.030,.079)*(1-.50*h);
+        const y = anchor.y-size*.53-drop;
+        const color = choose(random()<.63 ? palette.red : palette.gold);
+        particle(x,y,z,size,ORNAMENT,color);
+        particle(x,y+size*.50,z,size*.19,THREAD,'#c6a46a');
+        for (let m=1;m<=6;m++) particle(x,y+size*.50+m*drop/6,z,.011,THREAD,'#bca575');
+      }
+    }
+    for (let i=0;i<100;i++) {
+      const h=random(), a=between(0,TAU), r=.012+.015*(1-h);
+      particle(cos(a)*r,5.34+.22*h,sin(a)*r,.020,THREAD,choose(palette.gold));
+    }
+    for (let i=0;i<1550;i++) {
+      const a = between(0,TAU), r = .23 + pow(random(),.76)*4.65;
+      const x=cos(a)*r, z=sin(a)*r;
+      const color = choose(r<2 && random()<.31 ? palette.gold : palette.ice);
+      particle(x,between(-.018,.009),z,between(.006,.024),GRAIN,color);
+      if (random()<.017 && r<3.0) particle(x,.018,z,between(.075,.145),GLINT,choose(palette.fairy));
+    }
+  }
+  pineTree();
+  decorations();
+
+  const view = {
+    w: 1, h: 1, dpr: 1, cx: 0, cy: 0, scale: 1, focus: 2.82, distance: 12,
+    yaw: .14, pitch: .085, zoom: 1, ca: 1, sa: 0, cp: 1, sp: 0
+  };
+  function updateView() {
+    view.ca = cos(view.yaw); view.sa = sin(view.yaw);
+    view.cp = cos(view.pitch); view.sp = sin(view.pitch);
+    view.cx = view.w * .5;
+    view.cy = view.h * (view.w / view.h < .82 ? .462 : .491);
+    view.scale = min(view.h / 7.12, view.w / 4.75) * view.zoom;
+  }
+  function project(x,y,z) {
+    const rx = x*view.ca + z*view.sa, rz = z*view.ca - x*view.sa, h = y-view.focus;
+    const depth = rz*view.cp + h*view.sp;
+    const scale = view.scale * view.distance / (view.distance - depth);
+    return { x: view.cx + rx*scale, y: view.cy - (h*view.cp-rz*view.sp)*scale, scale, depth };
+  }
+  function compileModel(canvas) {
+    const gl = canvas.getContext('webgl',{ alpha:true, antialias:false, depth:true, premultipliedAlpha:true, powerPreference:'low-power' });
+    if (!gl) return null;
+    const vertex = `
+      precision highp float;
+      attribute vec4 aPoint;
+      attribute vec4 aPaint;
+      attribute vec4 aTwig;
+      uniform vec4 uTurn, uScreen, uLens;
+      uniform vec2 uClock;
+      varying vec3 vColor;
+      varying vec2 vAxis;
+      varying float vKind, vVisible, vWave, vPhase;
+      void main() {
+        vec3 p = aPoint.xyz;
+        float x = p.x*uTurn.y + p.z*uTurn.x;
+        float z = p.z*uTurn.y - p.x*uTurn.x;
+        float y = p.y-uLens.z;
+        float vz = z*uTurn.w + y*uTurn.z;
+        float s = uScreen.w * uLens.w / (uLens.w - vz);
+        gl_Position = vec4(uLens.x+x*s*2.0/uScreen.x, uLens.y+(y*uTurn.w-z*uTurn.z)*s*2.0/uScreen.y, clamp(-vz/14.0,-.97,.97),1.0);
+        gl_PointSize = max(1.05,aPoint.w*s*uScreen.z);
+        float dx = aTwig.x*uTurn.y + aTwig.z*uTurn.x;
+        float dz = aTwig.z*uTurn.y - aTwig.x*uTurn.x;
+        vAxis = normalize(vec2(dx, dz*uTurn.z - aTwig.y*uTurn.w) + vec2(.0001,0.0));
+        vKind = aPaint.w; vPhase = aTwig.w;
+        float r = max(.12,length(p.xz));
+        float facing = z/r;
+        float key = clamp((-.56*x + .82*z) / r,-1.0,1.0);
+        float surface = .84 + key*.19 + min(.06,p.y*.012);
+        float time = uClock.x;
+        float wave = (p.y > .2) ? exp(-pow((p.y/5.55-uClock.y)*8.0,2.0)) : 0.0;
+        vWave = wave;
+        vVisible = 1.0;
+        vColor = aPaint.rgb * surface;
+        if (vKind > 1.5) {
+          vVisible = .10 + .90*smoothstep(-.64,.02,facing);
+          vColor = aPaint.rgb;
+          if (vKind > 3.5) {
+            gl_Position.z -= .017;
+            vVisible *= (.84 + .16*sin(time*1.48 + aTwig.w) + .065*sin(time*.83 + aTwig.w*2.7));
+            gl_PointSize *= 1.0 + .70*wave;
+          }
+        } else if (p.y > .2) {
+          vColor += vec3(.24,.15,.045)*wave;
+        }
+      }`;
+    const fragment = `
+      precision mediump float;
+      varying vec3 vColor;
+      varying vec2 vAxis;
+      varying float vKind, vVisible, vWave, vPhase;
+      void main() {
+        vec2 p = gl_PointCoord*2.0-1.0;
+        float r2 = dot(p,p);
+        if (r2 > 1.0) discard;
+        vec3 color = vColor;
+        float alpha;
+        if (vKind < .5) {
+          vec2 axis = normalize(vAxis);
+          float along = dot(p,axis);
+          float across = dot(p,vec2(-axis.y,axis.x));
+          float shape = along*along + across*across*6.9;
+          alpha = (1.0-smoothstep(.35,1.0,shape))*.97;
+        } else if (vKind < 1.5) {
+          alpha = 1.0-smoothstep(.34,1.0,r2);
+        } else if (vKind < 2.5) {
+          float lift = sqrt(max(0.0,1.0-r2));
+          vec3 n = vec3(p.x,-p.y,lift);
+          float lum = max(0.0,dot(n,normalize(vec3(-.42,.70,.66))));
+          float rim = pow(1.0-lift,2.5);
+          color *= .34 + .69*lum + .20*rim;
+          color += vec3(.18,.19,.16)*exp(-pow((p.y-.40)*5.1,2.0))*(.36+.64*lift);
+          vec2 spot = (p-vec2(-.33,-.42))*vec2(4.4,6.0);
+          color += vec3(.98,.93,.76)*exp(-dot(spot,spot));
+          color += vec3(.37,.29,.17)*rim;
+          alpha = (1.0-smoothstep(.83,1.0,r2))*vVisible;
+        } else if (vKind < 3.5) {
+          color += vec3(.19,.15,.06)*vWave;
+          alpha = (1.0-smoothstep(.36,1.0,r2))*vVisible;
+        } else {
+          float r = sqrt(r2);
+          float core = exp(-r2*130.0);
+          float halo = .19*exp(-r2*4.8) + .61*exp(-r2*23.0);
+          float ray = 0.0;
+          if (vKind > 4.5) {
+            vec2 q = mat2(.982,-.189,.189,.982)*p;
+            ray = .48*(exp(-abs(q.x)*28.0)*exp(-abs(q.y)*4.2) + exp(-abs(q.y)*37.0)*exp(-abs(q.x)*4.8));
+          }
+          color = mix(color,vec3(1.0,.97,.83),core*.83);
+          alpha = min(1.0,halo + core + ray) * (1.0-smoothstep(.72,1.0,r)) * vVisible;
+        }
+        if (alpha < .024) discard;
+        gl_FragColor = vec4(color,alpha);
+      }`;
+    function shader(type, source) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s,source); gl.compileShader(s);
+      if (!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    const program = gl.createProgram();
+    const vert = shader(gl.VERTEX_SHADER,vertex), frag = shader(gl.FRAGMENT_SHADER,fragment);
+    gl.attachShader(program,vert); gl.attachShader(program,frag); gl.linkProgram(program);
+    gl.deleteShader(vert); gl.deleteShader(frag);
+    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    const points = solids.concat(lights);
+    const packed = new Float32Array(points.length*12);
+    points.forEach((p,i) => packed.set([p.x,p.y,p.z,p.size,...rgb(p.color),p.kind,p.dx,p.dy,p.dz,p.phase],i*12));
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.bufferData(gl.ARRAY_BUFFER,packed,gl.STATIC_DRAW);
+    ['aPoint','aPaint','aTwig'].forEach((name,i) => {
+      const loc = gl.getAttribLocation(program,name);
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,4,gl.FLOAT,false,48,i*16);
+    });
+    const loc = name => gl.getUniformLocation(program,name);
+    const turn = loc('uTurn'), screen = loc('uScreen'), lens = loc('uLens'), clock = loc('uClock');
+    gl.clearColor(0,0,0,0); gl.enable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    return (time,wave) => {
+      gl.viewport(0,0,canvas.width,canvas.height);
+      gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform4f(turn,view.sa,view.ca,view.sp,view.cp);
+      gl.uniform4f(screen,view.w,view.h,view.dpr,view.scale);
+      gl.uniform4f(lens,2*view.cx/view.w-1,1-2*view.cy/view.h,view.focus,view.distance);
+      gl.uniform2f(clock,time,wave);
+      gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArrays(gl.POINTS,0,solids.length);
+      gl.depthMask(false);
+      gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArrays(gl.POINTS,solids.length,lights.length);
+    };
+  }
+  function softwareModel(canvas) {
+    const ctx = canvas.getContext('2d');
+    const atlas = new Map(), bins = Array.from({length:56},()=>[]);
+    const points = solids.filter((p,i)=>p.kind===NEEDLE ? i%3===0 : p.kind!==GRAIN || i%2===0).concat(lights);
+    function sprite(p,dir,shade) {
+      const key = p.kind+'|'+p.color+'|'+dir+'|'+shade;
+      if (atlas.has(key)) return atlas.get(key);
+      const c = document.createElement('canvas'); c.width = c.height = 48;
+      const g = c.getContext('2d'), col = rgb(p.color).map(v=>Math.round(255*v*shade));
+      const color = 'rgb('+col.join(',')+')', a = dir*Math.PI/8;
+      g.translate(24,24);
+      if (p.kind === NEEDLE) {
+        g.rotate(a); g.fillStyle=color; g.beginPath(); g.ellipse(0,0,23,7.4,0,0,TAU); g.fill();
+      } else if (p.kind === ORNAMENT) {
+        const gr=g.createRadialGradient(-7,-10,1,0,0,23);
+        gr.addColorStop(0,'#fff1cd'); gr.addColorStop(.13,'#f6d4a5'); gr.addColorStop(.32,color);
+        gr.addColorStop(.83,'rgb('+col.map(v=>Math.round(v*.38)).join(',')+')'); gr.addColorStop(1,color);
+        g.fillStyle=gr; g.beginPath(); g.arc(0,0,23,0,TAU); g.fill();
+      } else if (p.kind >= LAMP) {
+        const gr=g.createRadialGradient(0,0,0,0,0,24);
+        gr.addColorStop(0,'#fffbe0'); gr.addColorStop(.12,'#ffedba'); gr.addColorStop(.30,'rgba('+col.join(',')+',.45)');
+        gr.addColorStop(.64,'rgba('+col.join(',')+',.12)'); gr.addColorStop(1,'rgba('+col.join(',')+',0)');
+        g.fillStyle=gr; g.fillRect(-24,-24,48,48);
+        if (p.kind===GLINT) {
+          g.rotate(.15); g.fillStyle='#fff1cfb0'; g.beginPath();
+          g.moveTo(0,-21); g.lineTo(1.3,-1.2); g.lineTo(18,0); g.lineTo(1.3,1.2);
+          g.lineTo(0,21); g.lineTo(-1.3,1.2); g.lineTo(-18,0); g.lineTo(-1.3,-1.2); g.closePath(); g.fill();
+        }
+      } else {
+        g.fillStyle=color; g.beginPath(); g.arc(0,0,22,0,TAU); g.fill();
+      }
+      atlas.set(key,c); return c;
+    }
+    return (time,wave) => {
+      ctx.setTransform(view.dpr,0,0,view.dpr,0,0); ctx.clearRect(0,0,view.w,view.h);
+      for (const bin of bins) bin.length=0;
+      for (const p of points) {
+        const rx=p.x*view.ca+p.z*view.sa, rz=p.z*view.ca-p.x*view.sa, h=p.y-view.focus;
+        const depth=rz*view.cp+h*view.sp, scale=view.scale*view.distance/(view.distance-depth);
+        const facing=rz/max(.12,Math.hypot(p.x,p.z));
+        p.visibility=p.kind>GRAIN ? .10+.90*smooth(-.64,.02,facing) : 1;
+        if (p.visibility<.14) continue;
+        p.screenX=view.cx+rx*scale; p.screenY=view.cy-(h*view.cp-rz*view.sp)*scale;
+        p.diameter=max(.8,(p.kind===NEEDLE?1.28:1)*p.size*scale);
+        p.facing=facing;
+        bins[clamp(Math.floor(28+depth*4.2),0,55)].push(p);
+      }
+      for (const bin of bins) for (const p of bin) {
+        let dir=0, shade=1, size=p.diameter, alpha=p.visibility;
+        if (p.kind===NEEDLE) {
+          const dx=p.dx*view.ca+p.dz*view.sa, dz=p.dz*view.ca-p.dx*view.sa;
+          dir=(Math.round(Math.atan2(dz*view.sp-p.dy*view.cp,dx)*8/Math.PI)+16)%8;
+          shade=p.facing<-.12 ? .75 : 1;
+        } else if (p.kind>=LAMP) {
+          const crest=exp(-pow((p.y/5.55-wave)*8,2));
+          size*=1+.7*crest; alpha*=.86+.14*sin(time*1.48+p.phase);
+        }
+        const stamp=sprite(p,dir,shade);
+        ctx.globalAlpha=clamp(alpha,0,1); ctx.drawImage(stamp,p.screenX-size/2,p.screenY-size/2,size,size);
+      }
+      ctx.globalAlpha=1;
+    };
+  }
+  let treeCanvas = model, renderer, isGPU = false;
+  try { renderer = compileModel(treeCanvas); isGPU = !!renderer; } catch (_) { /* A fresh 2D canvas can take over. */ }
+  function useSoftware() {
+    const replacement=document.createElement('canvas');
+    replacement.className='winter-tree'; replacement.setAttribute('aria-hidden','true');
+    treeCanvas.replaceWith(replacement); treeCanvas=replacement;
+    renderer=softwareModel(treeCanvas); isGPU=false; root.dataset.renderer='canvas';
+  }
+  if (!isGPU) useSoftware(); else root.dataset.renderer='webgl';
+  const background = back.getContext('2d'), atmosphere = air.getContext('2d');
+  const scenery = document.createElement('canvas');
+  const skyColors = {
+    zenith:'#041018', middle:'#0a202b', horizon:'#23414a', floor:'#0b202a',
+    haze:'90,151,154', hillFar:'#29434c', hillNear:'#233f46'
+  };
+  function ellipseGlow(g,x,y,rx,ry,color,opacity) {
+    if (rx<=0 || ry<=0 || opacity<=0) return;
+    g.save(); g.translate(x,y); g.scale(rx,ry);
+    const grad=g.createRadialGradient(0,0,0,0,0,1);
+    grad.addColorStop(0,'rgba('+color+','+opacity+')');
+    grad.addColorStop(.46,'rgba('+color+','+opacity*.53+')');
+    grad.addColorStop(1,'rgba('+color+',0)');
+    g.fillStyle=grad; g.fillRect(-1,-1,2,2); g.restore();
+  }
+  function sparkle(g,x,y,r,color,angle=0) {
+    g.save(); g.translate(x,y); g.rotate(angle); g.fillStyle=color;
+    g.beginPath();
+    for (let i=0;i<8;i++) {
+      const a=i*Math.PI/4, rr=i%2 ? r*.095 : (i%4===0 ? r : r*.68);
+      const px=cos(a)*rr, py=sin(a)*rr;
+      if (i===0) g.moveTo(px,py); else g.lineTo(px,py);
+    }
+    g.closePath(); g.fill(); g.restore();
+  }
+  function distantPine(g,x,base,height,width,rand) {
+    const lean=(rand()-.5)*width*.16;
+    const levels=11, profile=[];
+    for (let j=0;j<levels;j++) {
+      const q=(j+1)/levels, y=base-height+height*q;
+      profile.push({ y, radius:width*.47*pow(q,.85)*(.84+.25*rand()), step:height/levels });
+    }
+    g.beginPath(); g.moveTo(x+lean,base-height);
+    for (const p of profile) {
+      const offset=lean*(base-p.y)/height;
+      g.lineTo(x+offset+p.radius*.53,p.y-p.step*.53);
+      g.lineTo(x+offset+p.radius*1.04,p.y-p.step*.15);
+      g.lineTo(x+offset+p.radius*.76,p.y-p.step*.12);
+      g.lineTo(x+offset+p.radius*.82,p.y+p.step*.10);
+    }
+    g.lineTo(x+width*.04,base); g.lineTo(x+width*.035,base+height*.055);
+    g.lineTo(x-width*.035,base+height*.055); g.lineTo(x-width*.04,base);
+    for (let j=profile.length-1;j>=0;j--) {
+      const p=profile[j], offset=lean*(base-p.y)/height;
+      g.lineTo(x+offset-p.radius*.79,p.y+p.step*.04);
+      g.lineTo(x+offset-p.radius*1.01,p.y-p.step*.18);
+      g.lineTo(x+offset-p.radius*.52,p.y-p.step*.50);
+    }
+    g.closePath(); g.fill();
+  }
+  let sceneryHorizon=0;
+  function paintScenery() {
+    const {w,h,dpr}=view;
+    scenery.width=back.width; scenery.height=back.height;
+    const g=scenery.getContext('2d'), rand=seeded(43829), next=(lo,hi)=>mix(lo,hi,rand());
+    const neutralScale=min(h/7.12,w/4.75);
+    const neutralFoot=view.cy+view.focus*cos(.085)*neutralScale*view.distance/(view.distance+view.focus*sin(.085));
+    const horizonShift=clamp((neutralFoot-neutralScale*.72)/h-.791,-.30,.06);
+    sceneryHorizon=(.791+horizonShift)*h;
+    g.setTransform(dpr,0,0,dpr,0,0);
+    const sky=g.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,skyColors.zenith); sky.addColorStop(.44+horizonShift*.52,skyColors.middle);
+    sky.addColorStop(.76+horizonShift,skyColors.horizon); sky.addColorStop(1,skyColors.floor);
+    g.fillStyle=sky; g.fillRect(0,0,w,h);
+    ellipseGlow(g,w*.54,h*.43,w*.62,h*.63,'52,103,107',.24);
+    ellipseGlow(g,w*.38,h*(.67+horizonShift),w*.50,h*.20,skyColors.haze,.14);
+    const starCount=Math.round(clamp(w*h/3400,75,420));
+    for (let i=0;i<starCount;i++) {
+      const x=rand()*w, y=pow(rand(),1.20)*h*.78, r=next(.32,1.0)*min(1.22,h/640+.18);
+      g.fillStyle='rgba(209,227,224,'+next(.18,.68)+')';
+      g.beginPath(); g.arc(x,y,r,0,TAU); g.fill();
+      if (i%34===0 && y<h*.56) sparkle(g,x,y,r*3.7,'rgba(204,232,224,.52)',.16);
+    }
+    function hill(x,layer) {
+      return h*(horizonShift+(layer===0?.708:.744) + .018*sin(x/w*7+layer*2.4) + .012*cos(x/w*11.2-layer) + .007*sin(x/w*23.7+layer));
+    }
+    for (let layer=0;layer<2;layer++) {
+      g.fillStyle=layer ? skyColors.hillNear : skyColors.hillFar;
+      g.beginPath(); g.moveTo(0,h);
+      for (let x=0;x<=w+4;x+=4) g.lineTo(x,hill(x,layer));
+      g.lineTo(w,h); g.closePath(); g.fill();
+      g.fillStyle=layer ? '#203b42' : '#28424a';
+      for (let x=-15;x<w+18;) {
+        const height=next(.009,.038)*h; distantPine(g,x,hill(x,layer)+2,height,height*next(.31,.60),rand);
+        x+=next(2.7,8)*max(.75,w/1500);
+      }
+    }
+    const ridge=x=>h*(horizonShift+.791+.020*sin(x/w*7.0-1.0)+.012*cos(x/w*13.3));
+    const floor=g.createLinearGradient(0,h*(.757+horizonShift),0,h);
+    floor.addColorStop(0,'#395359'); floor.addColorStop(.32,'#28464d'); floor.addColorStop(1,'#102731');
+    g.fillStyle=floor; g.beginPath(); g.moveTo(0,h);
+    for (let x=0;x<=w+4;x+=4) g.lineTo(x,ridge(x));
+    g.lineTo(w,h); g.closePath(); g.fill();
+    for (let layer=0;layer<2;layer++) {
+      for (let i=0;i<(layer?62:100);i++) {
+        const left=i%2===0, fraction=pow(rand(),1.5)*.44, x=w*(left?fraction:1-fraction);
+        const edge=pow(1-fraction/.47,1.5), height=h*next(.026,.11)*(layer?1:.58)*(.53+edge*1.65);
+        g.fillStyle=layer ? 'rgba(15,40,46,'+next(.70,.92)+')' : 'rgba(28,57,62,.76)';
+        distantPine(g,x,ridge(x)+next(-.005,.014)*h,height,height*next(.31,.52),rand);
+      }
+    }
+    ellipseGlow(g,w*.48,h*(.797+horizonShift),w*.55,h*.063,'127,164,160',.21);
+    for (let i=0;i<2000;i++) {
+      const x=rand()*w, y=next(.795+horizonShift,1)*h;
+      if (y<ridge(x)) continue;
+      const r=next(.28,1.05)*(1+(y/h-.8)*3);
+      g.fillStyle='rgba(143,176,176,'+next(.032,.15)+')'; g.fillRect(x,y,r*next(1.3,3.6),max(.5,r*.7));
+    }
+    const grain=document.createElement('canvas'); grain.width=grain.height=128;
+    const grainCtx=grain.getContext('2d'), pixels=grainCtx.createImageData(128,128);
+    for (let i=0;i<pixels.data.length;i+=4) {
+      const value=rand()<.5?230:5;
+      pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=value; pixels.data[i+3]=Math.floor(rand()*6);
+    }
+    grainCtx.putImageData(pixels,0,0); g.fillStyle=g.createPattern(grain,'repeat'); g.fillRect(0,0,w,h);
+    const vignette=g.createRadialGradient(w*.5,h*.50,min(h,w)*.12,w*.5,h*.5,max(w*.64,h*.71));
+    vignette.addColorStop(.1,'rgba(1,10,15,0)'); vignette.addColorStop(1,'rgba(1,10,15,.60)');
+    g.fillStyle=vignette; g.fillRect(0,0,w,h);
+  }
+  let previousBase='';
+  function paintBackdrop() {
+    const foot=project(0,.016,0), key=[foot.y.toFixed(1),foot.scale.toFixed(1),view.pitch.toFixed(3)].join('/');
+    if (previousBase===key) return;
+    previousBase=key;
+    const g=background, {w,h,dpr}=view;
+    const targetHorizon=clamp(foot.y-foot.scale*.72,h*.37,h*.96);
+    const split=Math.round(sceneryHorizon*scenery.height/h);
+    g.setTransform(dpr,0,0,dpr,0,0);
+    g.drawImage(scenery,0,0,scenery.width,split,0,0,w,targetHorizon);
+    g.drawImage(scenery,0,split,scenery.width,scenery.height-split,0,targetHorizon,w,h-targetHorizon);
+    ellipseGlow(g,foot.x,foot.y+foot.scale*.06,foot.scale*2.9,foot.scale*.48,'159,172,141',.21);
+    ellipseGlow(g,foot.x,foot.y+foot.scale*.08,foot.scale*1.42,foot.scale*.28,'216,172,98',.19);
+    ellipseGlow(g,foot.x,foot.y,foot.scale*1.20,foot.scale*.143,'9,28,29',.81);
+    ellipseGlow(g,foot.x,foot.y,foot.scale*.35,foot.scale*.064,'5,18,19',.88);
+  }
+  const airRand=seeded(61453);
+  const snow=Array.from({length:195},(_,i)=>({
+    x:airRand(), y:airRand(), depth:pow(airRand(),1.8), phase:airRand()*TAU,
+    speed:.018+airRand()*.028, alpha:.22+airRand()*.68, soft:i%15===0
+  }));
+  function snowfield(g,time) {
+    const {w,h}=view, range=w+70;
+    for (const s of snow) {
+      const speed=s.speed*(.48+s.depth*1.4);
+      const x=((s.x*range+sin(time*.32+s.phase)*(.005+.011*s.depth)*w+time*speed*w*.20+sin(view.yaw)*8*s.depth)%range+range)%range-35;
+      const y=((s.y*(h+40)+time*speed*h)%(h+40))-20;
+      const atTree=clamp((y/h-.13)/.72,0,1);
+      if (s.depth<.59 && y/h<.87 && abs(x-view.cx)<view.scale*(.06+atTree*1.70)) continue;
+      const r=(.48+1.43*s.depth)*clamp(h/790,.63,1.25);
+      let opacity=s.alpha*(.32+.50*s.depth);
+      if (s.soft && s.depth>.42) {
+        ellipseGlow(g,x,y,r*3.6,r*3.6,'212,228,221',opacity*.39);
+      } else {
+        g.fillStyle='rgba(217,232,227,'+opacity+')'; g.beginPath(); g.arc(x,y,r,0,TAU); g.fill();
+      }
+    }
+  }
+  const starHeight=5.65, starRadius=.323;
+  const starRim=Array.from({length:10},(_,i)=>{
+    const a=i*Math.PI/5, r=i%2 ? starRadius*.438 : starRadius;
+    return [r*sin(a),r*cos(a),0];
+  });
+  function topper(g,time,flare) {
+    const center=project(0,starHeight,0), r=center.scale*starRadius;
+    const c=cos(.16), s=sin(.16);
+    function corner(v) { return project(v[0]*c+v[2]*s,starHeight+v[1],v[2]*c-v[0]*s); }
+    const rim=starRim.map(corner), front=corner([0,0,.151]), rear=corner([0,0,-.115]);
+    const breath=.95+.05*sin(time*1.03);
+    ellipseGlow(g,center.x,center.y,r*(2.7+flare),r*(2.7+flare),'234,174,76',(.19+flare*.22)*breath);
+    ellipseGlow(g,center.x,center.y,r*1.43,r*1.43,'253,190,80',.24+flare*.24);
+    const faces=[];
+    for (let i=0;i<10;i++) for (const side of [-1,1]) {
+      const a=rim[i], b=rim[(i+1)%10], tip=side===1?front:rear;
+      const edge=starRim[i], next=starRim[(i+1)%10], mid=(i+.5)*Math.PI/5;
+      const dir=.75*cos(mid-.37-view.yaw)+.38*sin(mid+view.yaw*.4);
+      const tone=clamp(.50+.23*dir+(i%2?-.18:.19)*side+.12*flare,.08,1);
+      faces.push({a,b,tip,depth:(a.depth+b.depth+tip.depth)/3,tone,outer:edge[1]>next[1]?a:b});
+    }
+    faces.sort((a,b)=>a.depth-b.depth);
+    for (const f of faces) {
+      const base=f.tone;
+      const color='rgb('+[Math.round(159+96*base),Math.round(85+147*base),Math.round(31+134*base)].join(',')+')';
+      const grad=g.createLinearGradient(f.outer.x,f.outer.y,f.tip.x+.01,f.tip.y+.01);
+      grad.addColorStop(0,color); grad.addColorStop(1,'rgb('+[Math.round(192+63*base),Math.round(106+141*base),Math.round(41+150*base)].join(',')+')');
+      g.beginPath(); g.moveTo(f.a.x,f.a.y); g.lineTo(f.b.x,f.b.y); g.lineTo(f.tip.x,f.tip.y); g.closePath();
+      g.fillStyle=grad; g.fill(); g.strokeStyle='rgba(255,216,143,.52)'; g.lineWidth=.52; g.stroke();
+    }
+    const top=rim[0];
+    sparkle(g,top.x,top.y,r*(.26+.08*breath+flare*.34),'rgba(255,242,199,.91)',-.12);
+    const glint=front.depth>rear.depth?front:rear;
+    sparkle(g,glint.x,glint.y,r*(.19+flare*.79),'rgba(255,246,205,'+(.63+flare*.34)+')',.19);
+  }
+  const wishRand=seeded(3704);
+  const motes=Array.from({length:89},()=>({
+    a:wishRand()*TAU, b:wishRand()*TAU, speed:.12+pow(wishRand(),.6)*.96,
+    size:.009+wishRand()*.017, delay:wishRand()*.25, twinkle:wishRand()*TAU
+  }));
+  function wishTrail(g,elapsed,reduced) {
+    if (elapsed<0 || reduced) return;
+    const p=clamp(elapsed/1.9,0,1);
+    if (elapsed<2.14) {
+      for (let i=0;i<47;i++) {
+        const t=p-i*.00245;
+        if (t<=0 || t>=1) continue;
+        const pos=garland(t), front=(pos.z*view.ca-pos.x*view.sa)/max(.07,pos.r);
+        const visible=.12+.88*smooth(-.45,.10,front), alpha=(1-i/48)*visible*(1-smooth(1.86,2.14,elapsed));
+        const dot=project(pos.x,pos.y+.023*sin(i*.94),pos.z), radius=dot.scale*(.011+.019*(1-i/47));
+        g.fillStyle='rgba(255,235,179,'+alpha+')'; g.beginPath(); g.arc(dot.x,dot.y,max(.6,radius),0,TAU); g.fill();
+        if (i===0) { ellipseGlow(g,dot.x,dot.y,radius*7,radius*7,'255,186,77',.65*visible); sparkle(g,dot.x,dot.y,radius*4,'#fff1be',.19); }
+      }
+    }
+    const t=elapsed-1.84;
+    if (t<=0) return;
+    for (const m of motes) {
+      const age=t-m.delay;
+      if (age<0 || age>1.95) continue;
+      const dist=(1-exp(-1.65*age))*m.speed*1.15;
+      const dot=project(cos(m.a)*dist,starHeight+sin(m.a)*dist+.23*age-.31*age*age,cos(m.b)*dist*.57);
+      const fade=pow(1-age/1.95,1.3)*(.68+.32*sin(m.twinkle+age*6));
+      const r=max(.55,dot.scale*m.size);
+      g.fillStyle='rgba(255,219,143,'+fade+')'; g.beginPath(); g.arc(dot.x,dot.y,r,0,TAU); g.fill();
+      if (m.size>.023) sparkle(g,dot.x,dot.y,r*3.0,'rgba(255,231,167,'+fade*.66+')',m.b);
+    }
+  }
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused=motion.matches, sceneTime=.6, wishAge=-1, previousTime=0, frameId=0, inView=true;
+  let targetYaw=view.yaw, targetPitch=view.pitch, targetZoom=view.zoom;
+  let spinAfter=0, wheelTimer=0, pinchStart=0, pinchZoom=1, dragged=false, dragTotal=0;
+  const pointers=new Map();
+  function setPauseText() {
+    pauseButton.textContent=paused ? '播放动画' : '暂停动画';
+    root.dataset.paused=String(paused);
+  }
+  function savedView(snapshot) {
+    const saved=snapshot && snapshot.privateContent;
+    if (!saved || saved.scene!=='winter-tree-v1') return;
+    if (typeof saved.paused==='boolean') paused=saved.paused;
+    if (Number.isFinite(saved.yaw)) view.yaw=targetYaw=saved.yaw%TAU;
+    if (Number.isFinite(saved.pitch)) view.pitch=targetPitch=clamp(saved.pitch,-.14,.39);
+    if (Number.isFinite(saved.zoom)) view.zoom=targetZoom=clamp(saved.zoom,.72,1.63);
+    setPauseText(); requestFrame();
+  }
+  function rememberView() {
+    const host=window.openai;
+    if (typeof host?.setWidgetState==='function') {
+      Promise.resolve(host.setWidgetState({modelContent:null,privateContent:{
+        scene:'winter-tree-v1',yaw:targetYaw%TAU,pitch:targetPitch,zoom:targetZoom,paused
+      }})).catch(()=>{});
+    }
+  }
+  function requestFrame() {
+    if (!frameId && !document.hidden && inView) frameId=requestAnimationFrame(frame);
+  }
+  function frame(now) {
+    frameId=0;
+    const since=previousTime ? (now-previousTime)/1000 : 1/60;
+    const interval=isGPU ? 1/59.5 : 1/29.5;
+    if (previousTime && since<interval-.002) { requestFrame(); return; }
+    previousTime=now;
+    const dt=min(since,.10);
+    if (!paused) {
+      sceneTime+=dt;
+      if (pointers.size===0 && now>spinAfter) targetYaw+=dt*.080;
+    }
+    if (wishAge>=0) {
+      wishAge+=dt;
+      if (wishAge>(motion.matches?1.35:4.15)) wishAge=-1;
+    }
+    const blend=1-exp(-dt*(pointers.size?27:14));
+    view.yaw=mix(view.yaw,targetYaw,blend); view.pitch=mix(view.pitch,targetPitch,blend); view.zoom=mix(view.zoom,targetZoom,blend);
+    updateView(); paintBackdrop();
+    const wave=wishAge>=0 && !motion.matches ? wishAge/1.9 : -3;
+    renderer(sceneTime,wave);
+    const g=atmosphere;
+    g.setTransform(view.dpr,0,0,view.dpr,0,0); g.clearRect(0,0,view.w,view.h);
+    const flare=wishAge<0?0:motion.matches ? .58*pow(sin(Math.PI*clamp(wishAge/1.35,0,1)),2) : .98*exp(-pow((wishAge-2.0)*2.7,2));
+    topper(g,sceneTime,flare); wishTrail(g,wishAge,motion.matches); snowfield(g,sceneTime);
+    const settling=abs(view.yaw-targetYaw)+abs(view.pitch-targetPitch)+abs(view.zoom-targetZoom)>.00012;
+    if (!paused || wishAge>=0 || settling) requestFrame(); else previousTime=0;
+  }
+  function resize() {
+    const rect=stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr=min(window.devicePixelRatio||1,isGPU?2:1.4,2400/max(rect.width,rect.height));
+    const w=Math.round(rect.width), h=Math.round(rect.height);
+    if (view.w===w && view.h===h && view.dpr===dpr && treeCanvas.width===Math.round(w*dpr)) return;
+    view.w=w; view.h=h; view.dpr=dpr;
+    for (const c of [back,treeCanvas,air]) { c.width=max(1,Math.round(w*dpr)); c.height=max(1,Math.round(h*dpr)); }
+    updateView(); paintScenery(); previousBase=''; paintBackdrop(); requestFrame();
+  }
+  function lightTree() {
+    wishAge=0;
+    status.textContent=motion.matches?'树顶金星已点亮。':'星光正沿着灯串升到树顶。';
+    requestFrame();
+  }
+  function togglePause() {
+    paused=!paused; if (paused) wishAge=-1;
+    setPauseText(); status.textContent=paused?'动画已暂停。':'动画正在播放。';
+    previousTime=0; requestFrame(); rememberView();
+  }
+  const distanceBetweenFingers=()=>{
+    const [a,b]=pointers.values();
+    return a && b ? Math.hypot(a.x-b.x,a.y-b.y) : 0;
+  };
+  stage.addEventListener('pointerdown',e=>{
+    if (e.pointerType==='mouse' && e.button!==0) return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    stage.setPointerCapture(e.pointerId);
+    if (pointers.size===1) { dragTotal=0; dragged=false; }
+    else { dragged=true; pinchStart=distanceBetweenFingers(); pinchZoom=targetZoom; }
+    stage.classList.add('is-dragging');
+    spinAfter=performance.now()+2200;
+  });
+  stage.addEventListener('pointermove',e=>{
+    const previous=pointers.get(e.pointerId);
+    if (!previous) return;
+    const dx=e.clientX-previous.x, dy=e.clientY-previous.y;
+    previous.x=e.clientX; previous.y=e.clientY;
+    if (pointers.size===1) {
+      dragTotal+=Math.hypot(dx,dy);
+      if (dragTotal>4) dragged=true;
+      if (dragged) {
+        const unit=3.8/min(view.w,view.h);
+        targetYaw+=dx*unit; targetPitch=clamp(targetPitch+dy*unit*.48,-.14,.39);
+      }
+    } else if (pointers.size===2 && pinchStart>4) {
+      targetZoom=clamp(pinchZoom*distanceBetweenFingers()/pinchStart,.72,1.63);
+    }
+    spinAfter=performance.now()+2200; requestFrame();
+  });
+  function release(e,cancelled) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size===0) {
+      stage.classList.remove('is-dragging');
+      if (!cancelled && !dragged) lightTree();
+      if (dragged) rememberView();
+    }
+    spinAfter=performance.now()+2100; requestFrame();
+  }
+  stage.addEventListener('pointerup',e=>release(e,false));
+  stage.addEventListener('pointercancel',e=>release(e,true));
+  stage.addEventListener('lostpointercapture',e=>release(e,true));
+  stage.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const unit=e.deltaMode===1?16:e.deltaMode===2?view.h:1;
+    targetZoom=clamp(targetZoom*exp(-clamp(e.deltaY*unit,-900,900)*.0015),.72,1.63);
+    spinAfter=performance.now()+1350; requestFrame();
+    clearTimeout(wheelTimer); wheelTimer=setTimeout(rememberView,200);
+  },{passive:false});
+  lightButton.addEventListener('click',lightTree);
+  pauseButton.addEventListener('click',togglePause);
+  document.addEventListener('keydown',e=>{
+    const onPage=document.body.classList.contains('noel-poster') && (e.target===document.body || e.target===document.documentElement);
+    if ((!root.contains(e.target) && !onPage) || e.ctrlKey || e.altKey || e.metaKey) return;
+    switch (e.key) {
+      case 'ArrowLeft': targetYaw-=.16; break;
+      case 'ArrowRight': targetYaw+=.16; break;
+      case 'ArrowUp': targetPitch=clamp(targetPitch-.055,-.14,.39); break;
+      case 'ArrowDown': targetPitch=clamp(targetPitch+.055,-.14,.39); break;
+      case '+': case '=': targetZoom=clamp(targetZoom*1.1,.72,1.63); break;
+      case '-': case '_': targetZoom=clamp(targetZoom/1.1,.72,1.63); break;
+      case ' ': if (!onPage) return; togglePause(); break;
+      case 'Enter': if (!onPage) return; lightTree(); break;
+      default: return;
+    }
+    e.preventDefault(); spinAfter=performance.now()+2000; requestFrame(); rememberView();
+  });
+  function visibility() {
+    previousTime=0;
+    if (document.hidden || !inView) { cancelAnimationFrame(frameId); frameId=0; }
+    else requestFrame();
+  }
+  document.addEventListener('visibilitychange',visibility);
+  if (typeof IntersectionObserver!=='undefined') new IntersectionObserver(entries=>{
+    inView=entries[0].isIntersecting; visibility();
+  }).observe(stage);
+  if (typeof ResizeObserver!=='undefined') new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize',resize);
+  motion.addEventListener?.('change',e=>{
+    paused=e.matches; wishAge=-1; setPauseText(); requestFrame();
+  });
+  if (isGPU) treeCanvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault(); useSoftware(); view.w=0; resize();
+  },{once:true});
+  window.addEventListener('openai:set_globals',e=>savedView(e.detail?.globals?.widgetState));
+  setPauseText(); savedView(window.openai?.widgetState); resize();
+})();
+</script>
+<!-- winter-scene-end -->
+</body>
+</html>
